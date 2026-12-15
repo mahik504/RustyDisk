@@ -1,0 +1,64 @@
+[workspace]
+members = [
+  "crates/rustydisk-core",
+  "crates/rustydisk-platform",
+  "crates/rustydisk-cli",
+  "crates/rustydisk-privileged",
+]
+resolver = "2"
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.85"
+authors = ["RustyDisk Contributors"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/rustydisk/RustyDisk"
+
+[package]
+name = "rustydisk"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "RustyDisk native Windows desktop shell and Tauri 2 IPC runtime"
+
+[lib]
+name = "rustydisk_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+rustydisk-core = { path = "crates/rustydisk-core" }
+rustydisk-platform = { path = "crates/rustydisk-platform" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-os = "2"
+tauri-plugin-prevent-default = { version = "6", features = ["platform-windows"] }
+tauri-plugin-process = "2"
+tokio = { version = "1", features = ["sync", "time", "macros", "rt-multi-thread"] }
+log = "0.4"
+env_logger = "0.11"
+
+[profile.dev.package.rustydisk-core]
+opt-level = 2
+
+[profile.dev.package.rustydisk-platform]
+opt-level = 2
+
+[profile.dev.package.blake3]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

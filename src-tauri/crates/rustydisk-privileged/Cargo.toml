@@ -1,0 +1,16 @@
+[package]
+name = "rustydisk-privileged"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Allowlisted elevated helper for optional raw NTFS MFT volume scans and Windows maintenance"
+
+[[bin]]
+name = "rustydisk-helper"
+path = "src/main.rs"
+
+[dependencies]
+rustydisk-platform = { path = "../rustydisk-platform" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

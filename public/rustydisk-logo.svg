@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="rd-bg" x1="20" y1="16" x2="236" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#17202E" />
+      <stop offset="55%" stop-color="#0D121A" />
+      <stop offset="100%" stop-color="#07090E" />
+    </linearGradient>
+    <linearGradient id="rd-copper" x1="48" y1="42" x2="206" y2="196" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9A62" />
+      <stop offset="48%" stop-color="#FF6B35" />
+      <stop offset="100%" stop-color="#C2410C" />
+    </linearGradient>
+    <linearGradient id="rd-mercury" x1="68" y1="188" x2="210" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE" />
+      <stop offset="45%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="rd-specular" x1="128" y1="16" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sculpted Squircle Titanium Housing -->
+  <rect x="12" y="12" width="232" height="232" rx="56" fill="url(#rd-bg)" />
+  <rect x="13.5" y="13.5" width="229" height="229" rx="54.5" stroke="#2D3C53" stroke-width="3" />
+  <path d="M56 15 H200 C222 15 241 34 241 56 V84 C198 62 60 62 15 84 V56 C15 34 34 15 56 15 Z" fill="url(#rd-specular)" />
+
+  <!-- Outer Precision Disk Track -->
+  <circle cx="128" cy="128" r="82" stroke="#1E293B" stroke-width="10" />
+  <circle cx="128" cy="128" r="82" stroke="url(#rd-copper)" stroke-width="4" stroke-dasharray="145 55 95 45" stroke-linecap="round" />
+
+  <!-- Interlocking Liquid Aperture Turbine Blades (Forge Copper + Mercury Cyan) -->
+  <path d="M128 48 C168 48 202 76 207 115 C184 98 156 98 134 114 C122 98 118 72 128 48 Z" fill="url(#rd-copper)" />
+  <path d="M204 146 C191 184 154 209 114 205 C132 184 139 156 128 132 C152 124 180 128 204 146 Z" fill="url(#rd-mercury)" />
+  <path d="M92 197 C58 179 42 139 54 102 C69 124 94 138 120 135 C122 160 112 183 92 197 Z" fill="url(#rd-copper)" fill-opacity="0.86" />
+  <path d="M64 84 C82 58 106 49 122 49 C112 72 114 98 127 115 C102 120 79 107 64 84 Z" fill="url(#rd-mercury)" fill-opacity="0.72" />
+
+  <!-- Liquid Glass Optical Core -->
+  <circle cx="128" cy="128" r="29" fill="#0A0D12" stroke="#38BDF8" stroke-width="3.5" />
+  <circle cx="128" cy="128" r="14" fill="url(#rd-copper)" />
+  <circle cx="122" cy="122" r="5" fill="#F8FAFC" fill-opacity="0.92" />
+</svg>

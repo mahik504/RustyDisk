@@ -1,0 +1,15 @@
+node_modules/
+dist/
+target/
+src-tauri/target/
+src-tauri/gen/
+coverage/
+.orchestra/
+.local/
+*.log
+*.pdb
+*.exe
+*.msix
+*.appx
+.DS_Store
+Thumbs.db

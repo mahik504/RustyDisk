@@ -1,0 +1,20 @@
+[package]
+name = "rustydisk-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Clean-room high-throughput disk arena, BLAKE3 deduplication, cleanup safety engine, and developer/AI/gaming intelligence"
+
+[dependencies]
+blake3 = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+crossbeam-deque = "0.8"
+rayon = "1"
+rusqlite = { version = "0.33", features = ["bundled"] }
+rustydisk-platform = { path = "../rustydisk-platform" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"

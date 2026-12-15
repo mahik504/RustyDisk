@@ -1,0 +1,17 @@
+[package]
+name = "rustydisk-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Headless RustyDisk CLI for fast disk analysis, duplicate checks, and scripted triage"
+
+[[bin]]
+name = "rustydisk-cli"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+rustydisk-core = { path = "../rustydisk-core" }
+rustydisk-platform = { path = "../rustydisk-platform" }
+serde_json = "1"
