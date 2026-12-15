@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Component, Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
+import { Environment, Lightformer, MeshTransmissionMaterial } from '@react-three/drei';
 import type * as THREE from 'three';
 
 interface ApertureProps {
@@ -23,7 +24,7 @@ class WebglBoundary extends Component<
   }
 
   componentDidCatch(): void {
-    // Graceful silent downgrade to SVG fallback when WebGL adapter is absent
+    // Graceful downgrade to monochrome still SVG fallback
   }
 
   render() {
@@ -34,161 +35,191 @@ class WebglBoundary extends Component<
   }
 }
 
-function LiquidCoreMesh({
+function LiquidGlassSculpture({
   scanning,
   utilizationRatio,
 }: {
   scanning: boolean;
   utilizationRatio: number;
 }) {
-  const groupRef = useRef<THREE.Group>(null);
-  const outerRingRef = useRef<THREE.Mesh>(null);
-  const coreMeshRef = useRef<THREE.Mesh>(null);
+  const rootRef = useRef<THREE.Group>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+  const arcRef = useRef<THREE.Mesh>(null);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
-    const speed = scanning ? 1.85 : 0.36;
-    if (groupRef.current) {
-      groupRef.current.rotation.y += dt * speed * 0.7;
-      groupRef.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.45) * 0.16;
+    const spinSpeed = scanning ? 1.35 : 0.28;
+    if (rootRef.current) {
+      const targetX = -state.pointer.y * 0.22 + Math.sin(state.clock.elapsedTime * 0.42) * 0.08;
+      const targetY = state.pointer.x * 0.28 + state.clock.elapsedTime * spinSpeed * 0.35;
+      rootRef.current.rotation.x += (targetX - rootRef.current.rotation.x) * Math.min(1, dt * 4.5);
+      rootRef.current.rotation.y += (targetY - rootRef.current.rotation.y) * Math.min(1, dt * 3.5);
     }
-    if (outerRingRef.current) {
-      outerRingRef.current.rotation.z -= dt * speed * 1.1;
+    if (ringRef.current) {
+      ringRef.current.rotation.z -= dt * spinSpeed * 0.45;
     }
-    if (coreMeshRef.current) {
-      const pulse = 1 + Math.sin(state.clock.elapsedTime * (scanning ? 4 : 1.5)) * 0.025;
-      coreMeshRef.current.scale.setScalar(pulse);
+    if (arcRef.current) {
+      arcRef.current.rotation.z += dt * spinSpeed * 0.65;
     }
   });
 
-  const safeRatio = Number.isFinite(utilizationRatio) ? utilizationRatio : 0.72;
-  const arcLength = Math.max(0.45, Math.min(1, safeRatio)) * Math.PI * 1.65;
+  const safeRatio = Number.isFinite(utilizationRatio) ? utilizationRatio : 0.76;
+  const arcAngle = Math.max(0.55, Math.min(0.95, safeRatio)) * Math.PI * 1.68;
 
   return (
-    <group ref={groupRef}>
-      <mesh ref={coreMeshRef}>
-        <icosahedronGeometry args={[0.76, 4]} />
+    <group ref={rootRef}>
+      {/* Apple Liquid Glass Refractive Platter */}
+      <mesh rotation={[0.42, 0.18, 0]}>
+        <torusGeometry args={[1.08, 0.31, 48, 128]} />
+        <MeshTransmissionMaterial
+          backside
+          samples={6}
+          thickness={1.25}
+          chromaticAberration={0.045}
+          anisotropy={0.18}
+          distortion={0.12}
+          distortionScale={0.22}
+          temporalDistortion={0.05}
+          transmission={0.96}
+          roughness={0.04}
+          ior={1.52}
+          clearcoat={1}
+          clearcoatRoughness={0.04}
+          color="#f4f4f5"
+          attenuationColor="#d4d4d8"
+          attenuationDistance={2.4}
+        />
+      </mesh>
+
+      {/* Brushed Titanium Readout Track */}
+      <mesh ref={arcRef} rotation={[0.42, 0.18, -Math.PI * 0.35]}>
+        <torusGeometry args={[1.5, 0.032, 24, 96, arcAngle]} />
+        <meshStandardMaterial
+          color={scanning ? '#fafafa' : '#a1a1aa'}
+          metalness={0.92}
+          roughness={0.16}
+        />
+      </mesh>
+
+      {/* Precision Inner Reticle Ring */}
+      <mesh ref={ringRef} rotation={[-0.48, 0.3, 0]}>
+        <torusGeometry args={[0.62, 0.022, 20, 84]} />
+        <meshStandardMaterial color="#e4e4e7" metalness={0.95} roughness={0.12} />
+      </mesh>
+
+      {/* Suspended Optical Core Sphere */}
+      <mesh>
+        <sphereGeometry args={[0.42, 48, 48]} />
         <meshPhysicalMaterial
-          color="#162133"
-          metalness={0.72}
-          roughness={0.14}
-          clearcoat={1.0}
-          clearcoatRoughness={0.08}
-          ior={1.55}
-          emissive="#0c2838"
-          emissiveIntensity={0.35}
+          color="#111114"
+          metalness={0.86}
+          roughness={0.08}
+          clearcoat={1}
+          clearcoatRoughness={0.04}
+          reflectivity={1}
         />
       </mesh>
-      <mesh ref={outerRingRef} rotation={[0.45, 0.2, 0]}>
-        <torusGeometry args={[1.18, 0.075, 24, 96]} />
-        <meshStandardMaterial
-          color="#ff6b35"
-          metalness={0.88}
-          roughness={0.22}
-          emissive="#9a3412"
-          emissiveIntensity={0.28}
+
+      {/* Studio Lightformers for crisp liquid-glass specular caustics (no external HDRI network fetch) */}
+      <Environment resolution={128}>
+        <Lightformer
+          form="rect"
+          intensity={3.4}
+          color="#ffffff"
+          position={[0, 4.5, 2.5]}
+          scale={[8, 2.2, 1]}
+          target={[0, 0, 0]}
         />
-      </mesh>
-      <mesh rotation={[-0.6, 0.35, 0]}>
-        <torusGeometry args={[1.42, 0.036, 18, 96, arcLength]} />
-        <meshStandardMaterial
+        <Lightformer
+          form="rect"
+          intensity={1.9}
+          color="#e4e4e7"
+          position={[-4.5, -1, 2]}
+          scale={[3.5, 5, 1]}
+          target={[0, 0, 0]}
+        />
+        <Lightformer
+          form="ring"
+          intensity={1.5}
           color="#38bdf8"
-          metalness={0.65}
-          roughness={0.2}
-          emissive="#0284c7"
-          emissiveIntensity={0.45}
+          position={[4.2, 1.5, -2.5]}
+          scale={2.5}
+          target={[0, 0, 0]}
         />
-      </mesh>
+      </Environment>
     </group>
   );
 }
 
-function StaticApertureFallback({ size }: { size: number }) {
+function StaticLogoFallback({ size }: { size: number }) {
   return (
-    <img
-      src="/rustydisk-logo.svg"
-      alt="RustyDisk Liquid Aperture"
-      width={size}
-      height={size}
-      className="h-full w-full select-none object-contain drop-shadow-[0_10px_22px_rgba(255,107,53,0.25)]"
-      draggable={false}
-    />
+    <div
+      style={{ width: size, height: size }}
+      className="flex items-center justify-center select-none"
+      aria-hidden="true"
+    >
+      <img
+        src="/rustydisk-logo.svg"
+        alt=""
+        className="h-full w-full object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.65)]"
+        draggable={false}
+      />
+    </div>
   );
 }
 
-/**
- * Single scoped `@react-three/fiber` scene in the entire application (`ow-3d-engineering`).
- * Uses declarative JSX R3F materials for StrictMode-safe disposal, automatic WebGL fallback,
- * context-loss recovery, reduced-motion respect, and hidden-tab pause control.
- */
+function detectWebglAndMotion(): { webglSupported: boolean; reducedMotion: boolean } {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return { webglSupported: false, reducedMotion: true };
+  }
+  const reducedMotion =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let webglSupported = false;
+  try {
+    const canvas = document.createElement('canvas');
+    webglSupported = Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    webglSupported = false;
+  }
+  return { webglSupported, reducedMotion };
+}
+
 export function LiquidApertureCanvas({
   scanning = false,
-  utilizationRatio = 0.72,
-  size = 112,
+  utilizationRatio = 0.76,
+  size = 196,
 }: ApertureProps) {
-  const [hidden, setHidden] = useState(
+  const [{ webglSupported, reducedMotion }] = useState(detectWebglAndMotion);
+  const [contextLost, setContextLost] = useState(false);
+  const [paused, setPaused] = useState(
     typeof document !== 'undefined' ? document.hidden : false,
   );
-  const [contextLost, setContextLost] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(() =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false,
-  );
-  const [webglReady] = useState(() => {
-    if (typeof document === 'undefined') return false;
-    try {
-      const testCanvas = document.createElement('canvas');
-      const ctx =
-        testCanvas.getContext('webgl2') ||
-        testCanvas.getContext('webgl') ||
-        testCanvas.getContext('experimental-webgl');
-      if (ctx && 'getExtension' in ctx) {
-        (ctx as WebGLRenderingContext).getExtension('WEBGL_lose_context')?.loseContext();
-        return true;
-      }
-      return Boolean(ctx);
-    } catch {
-      return false;
-    }
-  });
+  const canvasElRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    const onVisibility = () => setHidden(document.hidden);
+    const onVisibility = () => setPaused(document.hidden);
     document.addEventListener('visibilitychange', onVisibility);
-    const mq =
-      typeof window.matchMedia === 'function'
-        ? window.matchMedia('(prefers-reduced-motion: reduce)')
-        : null;
-    const onMotion = () => setReducedMotion(Boolean(mq?.matches));
-    mq?.addEventListener('change', onMotion);
-    return () => {
-      document.removeEventListener('visibilitychange', onVisibility);
-      mq?.removeEventListener('change', onMotion);
-    };
+    return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
-  const fallback = <StaticApertureFallback size={size} />;
-
-  if (!webglReady || contextLost || reducedMotion) {
-    return (
-      <div style={{ width: size, height: size }} className="relative shrink-0">
-        {fallback}
-      </div>
-    );
+  if (!webglSupported || reducedMotion || contextLost) {
+    return <StaticLogoFallback size={size} />;
   }
 
   return (
-    <div style={{ width: size, height: size }} className="relative shrink-0">
-      <WebglBoundary fallback={fallback}>
-        <Suspense fallback={fallback}>
+    <div style={{ width: size, height: size }} className="relative select-none">
+      <WebglBoundary fallback={<StaticLogoFallback size={size} />}>
+        <Suspense fallback={<StaticLogoFallback size={size} />}>
           <Canvas
             dpr={[1, 2]}
-            frameloop={hidden ? 'never' : 'always'}
-            camera={{ position: [0, 0, 3.65], fov: 40 }}
-            gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
+            frameloop={paused ? 'demand' : 'always'}
+            camera={{ position: [0, 0, 4.1], fov: 34 }}
+            gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
             onCreated={({ gl }) => {
-              gl.domElement.addEventListener(
+              const canvas = gl.domElement;
+              canvasElRef.current = canvas;
+              canvas.addEventListener(
                 'webglcontextlost',
                 (ev) => {
                   ev.preventDefault();
@@ -198,13 +229,15 @@ export function LiquidApertureCanvas({
               );
             }}
           >
-            <ambientLight intensity={0.75} />
-            <directionalLight position={[4, 5, 4]} intensity={2.4} color="#fff7ed" />
-            <pointLight position={[-4, -3, 3]} intensity={1.8} color="#38bdf8" />
-            <LiquidCoreMesh scanning={scanning} utilizationRatio={utilizationRatio} />
+            <ambientLight intensity={0.45} />
+            <directionalLight position={[4, 5, 5]} intensity={1.7} color="#ffffff" />
+            <directionalLight position={[-4, -3, 2]} intensity={0.75} color="#d4d4d8" />
+            <LiquidGlassSculpture scanning={scanning} utilizationRatio={utilizationRatio} />
           </Canvas>
         </Suspense>
       </WebglBoundary>
     </div>
   );
 }
+
+export default LiquidApertureCanvas;

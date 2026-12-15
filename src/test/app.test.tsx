@@ -17,6 +17,7 @@ describe('RustyDisk formatting & units', () => {
 
 describe('RustyDisk cockpit application & theme safety', () => {
   beforeEach(() => {
+    useAppStore.getState().setThemeMode('dark');
     useAppStore.setState({
       page: 'overview',
       commandPaletteOpen: false,
@@ -26,7 +27,7 @@ describe('RustyDisk cockpit application & theme safety', () => {
     });
   });
 
-  it('renders Ferrous Liquid cockpit and switches workspaces cleanly', () => {
+  it('renders cockpit and switches workspaces cleanly', () => {
     render(<App />);
     expect(screen.getByText('Storage & Compute Cockpit')).toBeTruthy();
 
@@ -41,19 +42,21 @@ describe('RustyDisk cockpit application & theme safety', () => {
     expect(screen.getByText('Top Memory Consumers')).toBeTruthy();
   });
 
-  it('switches themes and updates html data-theme and light/dark mode attributes', () => {
+  it('switches obsidian dark and warm archival light modes cleanly', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
-    fireEvent.click(screen.getByText('Porcelain Glass (Light)'));
-    expect(document.documentElement.getAttribute('data-theme')).toBe('porcelain-glass');
+    fireEvent.click(screen.getByText('Archival Paper (Light)'));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('paper');
     expect(document.documentElement.getAttribute('data-mode')).toBe('light');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
 
-    fireEvent.click(screen.getByText('Ferrous Obsidian'));
-    expect(document.documentElement.getAttribute('data-theme')).toBe('ferrous-obsidian');
+    fireEvent.click(screen.getByText('Obsidian Dark'));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('obsidian');
     expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 
-  it('opens dry-run confirmation modal defaulting safely to Recycle Bin', () => {
+  it('opens dry-run confirmation dialog defaulting safely to Recycle Bin', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Developer Vault' }));
     fireEvent.click(screen.getByRole('button', { name: 'Prune Safe Builds' }));

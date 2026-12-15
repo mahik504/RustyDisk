@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { BrainCircuit, Link2, Lock, RefreshCw, Search, Trash2 } from 'lucide-react';
-import { AllocationCompositionBar } from '../components/charts/storage-treemap';
-import { Badge } from '../components/ui/badge';
-import { Button } from '../components/ui/button';
-import { GlassCard } from '../components/ui/card';
-import { Input } from '../components/ui/input';
-import { formatBytes, formatDurationMs, formatNumber } from '../lib/format';
-import { desktopApi } from '../lib/tauri';
-import { useAppStore } from '../store/use-app-store';
+import { AllocationCompositionBar } from '@/components/charts/storage-treemap';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { formatBytes, formatDurationMs, formatNumber } from '@/lib/format';
+import { desktopApi } from '@/lib/tauri';
+import { useAppStore } from '@/store/use-app-store';
 
 export function AiModelsPage() {
   const { isDesktop, aiModels, aiModelsScanning, runAiModelsScan, requestPrune } = useAppStore();
@@ -32,181 +32,200 @@ export function AiModelsPage() {
   });
 
   return (
-    <div className="space-y-4 pb-6">
-      <GlassCard className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-5 pb-8">
+      <Card className="glass-panel border-border py-5">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 pb-3">
           <div>
-            <h1 className="font-display text-lg font-bold text-[var(--text-primary)]">
+            <CardTitle className="font-editorial text-2xl font-normal tracking-tight">
               AI Models & Agent Storage
-            </h1>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Detects local Hugging Face snapshots, Ollama stores (with shared-blob reference protection), LM Studio weights, PyTorch caches, and coding-agent state.
-            </p>
+            </CardTitle>
+            <CardDescription className="text-xs text-muted-foreground">
+              Detects local Hugging Face snapshots, Ollama stores (with shared-blob reference
+              protection), LM Studio weights, PyTorch caches, and coding-agent state.
+            </CardDescription>
           </div>
           <Button
-            variant="primary"
+            type="button"
+            variant="default"
             disabled={aiModelsScanning}
             onClick={() => void runAiModelsScan()}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${aiModelsScanning ? 'animate-spin' : ''}`} />
             <span>{aiModelsScanning ? 'Scanning...' : 'Scan AI Storage'}</span>
           </Button>
-        </div>
+        </CardHeader>
 
-        <AllocationCompositionBar
-          segments={(aiModels?.providerBreakdown ?? []).map(([label, bytes]) => ({ label, bytes }))}
-        />
+        <CardContent className="space-y-5">
+          <AllocationCompositionBar
+            segments={(aiModels?.providerBreakdown ?? []).map(([label, bytes]) => ({
+              label,
+              bytes,
+            }))}
+          />
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/65 p-3">
-            <div className="text-[11px] text-[var(--text-secondary)]">Local Model Weights</div>
-            <div className="mt-1 font-mono-num text-xl font-bold text-[var(--text-primary)]">
-              {formatBytes(aiModels?.totalModelBytes ?? 0)}
+          <div className="os-window grid grid-cols-1 gap-px bg-border sm:grid-cols-3">
+            <div className="bg-card p-4">
+              <div className="text-xs text-muted-foreground">Local Model Weights</div>
+              <div className="font-mono-num mt-1 text-2xl font-semibold text-foreground">
+                {formatBytes(aiModels?.totalModelBytes ?? 0)}
+              </div>
+              <div className="font-mono-num mt-1 text-[11px] text-muted-foreground">
+                {aiModels?.models.length ?? 0} repositories (
+                {formatDurationMs(aiModels?.elapsedMs ?? 0)})
+              </div>
             </div>
-            <div className="text-[11px] text-[var(--text-secondary)]">
-              {aiModels?.models.length ?? 0} repositories ({formatDurationMs(aiModels?.elapsedMs ?? 0)})
+
+            <div className="bg-card p-4">
+              <div className="text-xs text-muted-foreground">Dispersed Agent Cache</div>
+              <div className="font-mono-num mt-1 text-2xl font-semibold text-foreground">
+                {formatBytes(aiModels?.totalAgentCacheBytes ?? 0)}
+              </div>
+              <div className="mt-1 text-[11px] text-muted-foreground">
+                Temp & snapshot cache only
+              </div>
+            </div>
+
+            <div className="bg-card p-4">
+              <div className="text-xs text-muted-foreground">Guarded Agent Memory</div>
+              <div className="font-mono-num mt-1 text-2xl font-semibold text-foreground">
+                {formatBytes(aiModels?.totalAgentProtectedBytes ?? 0)}
+              </div>
+              <div className="mt-1 text-[11px] text-muted-foreground">
+                Auth tokens, logs & MCP configs stay read-only
+              </div>
             </div>
           </div>
-
-          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/65 p-3">
-            <div className="text-[11px] text-[var(--text-secondary)]">Dispersed Agent Cache</div>
-            <div className="mt-1 font-mono-num text-xl font-bold text-[var(--accent-telemetry)]">
-              {formatBytes(aiModels?.totalAgentCacheBytes ?? 0)}
-            </div>
-            <div className="text-[11px] text-[var(--text-secondary)]">Temp & snapshot cache only</div>
-          </div>
-
-          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/65 p-3">
-            <div className="text-[11px] text-[var(--text-secondary)]">Guarded Agent Memory</div>
-            <div className="mt-1 font-mono-num text-xl font-bold text-[var(--semantic-safe)]">
-              {formatBytes(aiModels?.totalAgentProtectedBytes ?? 0)}
-            </div>
-            <div className="text-[11px] text-[var(--text-secondary)]">
-              Auth tokens, logs & MCP configs stay read-only
-            </div>
-          </div>
-        </div>
-      </GlassCard>
+        </CardContent>
+      </Card>
 
       <div className="relative max-w-sm">
-        <Search className="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-[var(--text-secondary)]" />
+        <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search model family or provider..."
-          className="pl-8"
+          className="rounded-xl pl-9"
         />
       </div>
 
-      <div className="space-y-2.5">
-        {filteredModels.map((model) => (
-          <GlassCard key={model.id} className="flex flex-wrap items-center justify-between gap-3 p-3.5">
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <BrainCircuit className="h-4 w-4 text-[var(--accent-primary)]" />
-                <span className="font-semibold text-xs text-[var(--text-primary)]">
-                  {model.displayName}
-                </span>
-                <Badge tone="telemetry">{model.providerName}</Badge>
-                <Badge tone="neutral">{model.family}</Badge>
-                {model.sharedBlobWarning ? (
-                  <Badge tone="warning">
-                    <Link2 className="h-3 w-3" />
-                    Shared Blobs ({model.sharedBlobRefs})
-                  </Badge>
-                ) : null}
-              </div>
-              <div className="truncate font-mono-num text-[11px] text-[var(--text-secondary)]">
-                {model.path}
-              </div>
-              <p className="text-[11px] text-[var(--text-secondary)]">{model.note}</p>
-            </div>
-
-            <div className="flex items-center gap-2.5 shrink-0">
-              <div className="text-right font-mono-num mr-1">
-                <div className="text-sm font-bold text-[var(--text-primary)]">
-                  {formatBytes(model.bytes)}
-                </div>
-                <div className="text-[10px] text-[var(--text-secondary)]">
-                  {formatNumber(model.fileCount)} files
-                </div>
-              </div>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => void desktopApi.revealPath(model.path)}
-              >
-                Reveal
-              </Button>
-              {model.removableCache && !model.sharedBlobWarning ? (
-                <Button
-                  size="sm"
-                  variant="danger"
-                  onClick={() =>
-                    requestPrune({
-                      category: 'AI Model Cache',
-                      title: `Recycle ${model.displayName}`,
-                      paths: [model.path],
-                      estimatedBytes: model.bytes,
-                      clearContentsOnly: false,
-                    })
-                  }
-                >
-                  <Trash2 className="h-3 w-3" />
-                  <span>Recycle</span>
-                </Button>
-              ) : (
-                <Badge tone="neutral">Protected Ref</Badge>
-              )}
-            </div>
-          </GlassCard>
-        ))}
-      </div>
-
-      {/* Coding Agents */}
-      {(aiModels?.agents ?? []).length > 0 ? (
-        <GlassCard className="space-y-2.5">
-          <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
-            AI Coding Agents (Credentials & History Guarded)
-          </h2>
-          {aiModels?.agents.map((agent) => (
+      <Card className="os-window overflow-hidden border-border py-0">
+        <div className="divide-y divide-border">
+          {filteredModels.map((model) => (
             <div
-              key={agent.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/60 p-3 text-xs"
+              key={model.id}
+              className="flex flex-wrap items-center justify-between gap-4 bg-card px-5 py-4 transition-colors hover:bg-secondary/40"
             >
-              <div className="min-w-0 flex-1 space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-[var(--text-primary)]">{agent.name}</span>
-                  <Badge tone="safe">
-                    <Lock className="h-3 w-3" />
-                    Read-Only Guard
-                  </Badge>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <BrainCircuit className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-xs font-medium text-foreground">{model.displayName}</span>
+                  <Badge variant="outline">{model.providerName}</Badge>
+                  <Badge variant="secondary">{model.family}</Badge>
+                  {model.sharedBlobWarning ? (
+                    <Badge variant="outline">
+                      <Link2 className="h-3 w-3" />
+                      <span>Shared Blobs ({model.sharedBlobRefs})</span>
+                    </Badge>
+                  ) : null}
                 </div>
-                <div className="truncate font-mono-num text-[11px] text-[var(--text-secondary)]">
-                  {agent.path}
+                <div className="font-mono-num truncate text-[11px] text-muted-foreground">
+                  {model.path}
                 </div>
-                <p className="text-[11px] text-[var(--text-secondary)]">{agent.note}</p>
+                <p className="text-[11px] text-muted-foreground">{model.note}</p>
               </div>
-              <div className="flex items-center gap-3 shrink-0 font-mono-num">
-                <div className="text-right">
-                  <div className="font-bold text-[var(--text-primary)]">
-                    {formatBytes(agent.totalBytes)}
+
+              <div className="flex shrink-0 items-center gap-2.5">
+                <div className="font-mono-num mr-1 text-right">
+                  <div className="text-sm font-semibold text-foreground">
+                    {formatBytes(model.bytes)}
                   </div>
-                  <div className="text-[10px] text-[var(--text-secondary)]">
-                    {formatBytes(agent.cacheBytes)} cache
+                  <div className="text-[10px] text-muted-foreground">
+                    {formatNumber(model.fileCount)} files
                   </div>
                 </div>
                 <Button
+                  type="button"
                   size="sm"
                   variant="outline"
-                  onClick={() => void desktopApi.revealPath(agent.path)}
+                  onClick={() => void desktopApi.revealPath(model.path)}
                 >
                   Reveal
                 </Button>
+                {model.removableCache && !model.sharedBlobWarning ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    onClick={() =>
+                      requestPrune({
+                        category: 'AI Model Cache',
+                        title: `Recycle ${model.displayName}`,
+                        paths: [model.path],
+                        estimatedBytes: model.bytes,
+                        clearContentsOnly: false,
+                      })
+                    }
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    <span>Recycle</span>
+                  </Button>
+                ) : (
+                  <Badge variant="outline">Protected Ref</Badge>
+                )}
               </div>
             </div>
           ))}
-        </GlassCard>
+        </div>
+      </Card>
+
+      {(aiModels?.agents ?? []).length > 0 ? (
+        <Card className="glass-panel border-border py-5">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold">
+              AI Coding Agents (Credentials & History Guarded)
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2.5">
+            {aiModels?.agents.map((agent) => (
+              <div
+                key={agent.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/60 p-3.5 text-xs"
+              >
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-foreground">{agent.name}</span>
+                    <Badge variant="secondary">
+                      <Lock className="h-3 w-3" />
+                      <span>Read-Only Guard</span>
+                    </Badge>
+                  </div>
+                  <div className="font-mono-num truncate text-[11px] text-muted-foreground">
+                    {agent.path}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">{agent.note}</p>
+                </div>
+                <div className="font-mono-num flex shrink-0 items-center gap-3">
+                  <div className="text-right">
+                    <div className="font-semibold text-foreground">
+                      {formatBytes(agent.totalBytes)}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground">
+                      {formatBytes(agent.cacheBytes)} cache
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void desktopApi.revealPath(agent.path)}
+                  >
+                    Reveal
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
       ) : null}
     </div>
   );

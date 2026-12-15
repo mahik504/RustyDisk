@@ -4,10 +4,10 @@
   <p><strong>Precision-engineered Rust &amp; Tauri 2 storage intelligence, developer vault, AI/gaming analyzer, and Windows telemetry suite.</strong></p>
 
   <p>
-    <a href="LICENSE"><img alt="License: MIT OR Apache-2.0" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-ff6b35?style=flat-square" /></a>
-    <img alt="Rust 1.85+" src="https://img.shields.io/badge/rust-1.85%2B-0a0d12?style=flat-square" />
-    <img alt="Tauri 2" src="https://img.shields.io/badge/tauri-2.13-38bdf8?style=flat-square" />
-    <img alt="Windows Desktop & Microsoft Store Ready" src="https://img.shields.io/badge/windows-NSIS%20%26%20MSIX-22c55e?style=flat-square" />
+    <a href="LICENSE"><img alt="License: MIT OR Apache-2.0" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-18181b?style=flat-square" /></a>
+    <img alt="Rust 1.85+" src="https://img.shields.io/badge/rust-1.85%2B-09090b?style=flat-square" />
+    <img alt="Tauri 2" src="https://img.shields.io/badge/tauri-2.13-27272a?style=flat-square" />
+    <img alt="Windows Desktop & Microsoft Store Ready" src="https://img.shields.io/badge/windows-NSIS%20%26%20MSIX-fafafa?style=flat-square&labelColor=09090b" />
   </p>
 </div>
 
@@ -20,7 +20,7 @@ Conventional system cleaners burn minutes running single-threaded metadata calls
 **RustyDisk** is built clean-room in Rust + React 19 + Tauri 2 around:
 - **Kernel-Batched `NtQueryDirectoryFile` Traversal** (`FileIdFullDirectoryInformation` with `64 KiB` thread-local buffers) — extracts logical size, allocated cluster size, NTFS `FileId`, attributes, and timestamps in one batch per directory with zero per-file `GetCompressedFileSizeW` syscalls.
 - **Hardlink-Aware 3-Stage BLAKE3 Deduplication** — size buckets + NTFS `FileId` alias filtering -> parallel `16 KiB` head/middle/tail sampling -> full streaming BLAKE3 verification.
-- **Developer Vault, AI Model Manager & Gaming Hub** — maps `target/`, `node_modules/`, `.venv/`, Cargo/npm/uv caches, Hugging Face snapshots, Ollama manifests (warning on shared blobs), Steam/Xbox/Epic/Riot titles, and DirectX/NVIDIA shader caches in seconds.
+- **Developer Vault, AI Model Manager & Gaming Hub** — maps `target/`, `node_modules/`, `.venv/`, Cargo/npm/uv caches, Hugging Face snapshots, Ollama manifests (warning on shared blobs), Steam/Xbox/Epic/Riot titles, and DirectX/NVIDIA shader caches cleanly.
 - **Hardware-Verified Telemetry** — live CPU waveforms, physical & swap memory, **DXGI 1.4 `IDXGIAdapter3` Dedicated & Shared VRAM**, network rates, power state, and Top CPU / Top Memory process consumers.
 - **Safety Enforced in Rust** — read-only scans by default, Recycle Bin (`SHFileOperationW` `FOF_ALLOWUNDO`) default staging, backend lockouts for OS roots / `.git` / `.env*` / lockfiles, and an allowlisted elevated helper (`rustydisk-helper.exe`).
 
@@ -32,21 +32,21 @@ Benchmarked sequentially on the same Windows workstation (16 GB RAM, NVMe OS vol
 
 | Workload | Comparator (`scale_bench`) | **RustyDisk (`rustydisk-cli`)** | Speedup & RAM Delta |
 | --- | --- | --- | --- |
-| `scale-30k` (`30,001` files / `700` dirs) | 1,756 ms median wall (26.87 MB RAM) | **173.5 ms** wall / **43 ms** internal (**11.35 MB** RAM) | **10.1x** process / **37.8x** scan · **-57.8% RAM** |
-| `scale-dups` (`10,001` files / `3,500` groups) | 8,155 ms internal | **749 ms** internal (`109.38 MB` exact match) | **10.9x faster** exact BLAKE3 dedup |
-| Live Monorepo (`C:\Dev\RustyDisk`, `34,716` files) | 2,973 ms (`32.29 MB` RAM) | **273 ms** (`skipped_reparse=754`) | **10.9x faster** real tree |
-| Full `C:\Users` profile (`2,338,980` files) | Stalled > 175 s (cancelled) | **44.5 s** (`178.70 GB` mapped) | Completed unprivileged |
-| Full OS Drive `C:\` (`3,753,235` files, `697.97 GB`) | 158.7 s fallback baseline | **84.8 s** (`451,534` dirs, standard user) | **1.87x faster** non-elevated |
-| Specialized Hubs (`dev` / `ai` / `gaming` / `cleanup`) | `std::fs::metadata` baseline (44.6s / 30.3s / 2.1s / 36.9s) | **5.98s** / **2.99s** / **198ms** / **3.66s** | **7.5x – 10.6x faster** |
+| `scale-30k` (`30,001` files / `700` dirs) | 1,005.8 ms median wall (26.30 MB RAM) | **68.5 ms** wall / **23 ms** internal (**11.30 MB** RAM) | **14.7x** wall / **41.8x** internal · **-57.0% RAM** |
+| `scale-dups` (`10,001` files / `3,500` groups) | 2,514.5 ms wall (`2,475 ms` internal) | **636.2 ms** wall / **569 ms** internal (`109.38 MiB` match) | **3.95x** wall / **4.35x faster** dedup |
+| Live Monorepo (`C:\Dev\RustyDisk`, `40,212` files) | 2,066.0 ms (`34.64 MB` RAM) | **378.0 ms** (`248 ms` internal, `skip_reparse=1,183`) | **5.47x faster** · **-25.2% RAM** (`25.91 MB`) |
+| Live Host Cold Hubs (`dev` / `ai` / `gaming` / `clean-dry-run`) | — | **27.4 s** / **18.5 s** / **1.05 s** / **19.8 s** | Uncached host NTFS enumeration (`4.55–10.58 MB` WS) |
 
-> Release footprint: standalone **`RustyDisk.exe` (`9.09 MB`)**, **`rustydisk-cli.exe` (`2.56 MB`)**, **`rustydisk-helper.exe` (`0.24 MB`)**, and full NSIS installer **`RustyDisk_1.0.0_x64-setup.exe` (`3.38 MB`)**.
+> Release footprint: standalone **`RustyDisk.exe` (`9.55 MB`)**, **`rustydisk-cli.exe` (`2.57 MB`)**, **`rustydisk-helper.exe` (`0.24 MB`)**, and full NSIS installer **`RustyDisk_1.0.0_x64-setup.exe` (`3.81 MiB`)**.
 
 ---
 
-## Core Workspaces ("Ferrous Liquid" UI)
+## Core Workspaces ("Obsidian Glass Atelier" UI)
 
-- **Overview Cockpit**: Interactive **Liquid Aperture** (`@react-three/fiber` centerpiece with instant SVG fallback), live CPU/RAM waveforms, DXGI VRAM readout, volume capacity bars, and quick workspace launchpads.
-- **Disk Explorer**: Interactive **Squarified SVG Treemap**, file-extension breakdown bar, breadcrumbs, `@tanstack/react-virtual` directory table, and Target Inspector with logical vs cluster-allocated accounting.
+Built directly with genuine **`shadcn/ui`** primitives, **Tailwind CSS 4**, **`GSAP`**, **`Lenis`** smooth scrolling, pointer-reactive CSS **`GlassLighting`** (`@property --glass-reactive`), **3-way `Light / Dark / System`** monochrome obsidian & warm-paper modes, and a single scoped **`@react-three/fiber` + `@react-three/drei`** Apple Liquid Glass refractive platter (`MeshTransmissionMaterial`):
+
+- **Overview Cockpit**: Editorial monochrome layout with live 3D Apple Liquid Glass optical platter (plus instant SVG still fallback), connected NTFS volume bars, `01`–`04` hairline triage grid, storage composition bar, and live CPU/RAM waveforms.
+- **Disk Explorer**: Monochrome **Squarified SVG Treemap**, extension allocation bar, shadcn breadcrumbs, `@tanstack/react-virtual` directory table, and Target Inspector with logical vs cluster-allocated accounting.
 - **Deep Cleanup & Browser Hygiene**: Container-content clearing via Windows Recycle Bin (`npm`, `uv`, `pip`, `%TEMP%`, Chrome/Edge cache, DirectX shaders) preserving logins & bookmarks.
 - **Large Files & 3-Stage Duplicates**: Fast binary filter + keeper-rule deduplication (`Oldest`, `Newest`, `Shortest Path`) separating NTFS hardlinks from genuinely reclaimable copies.
 - **Developer Vault**: Identifies regenerable `target/`, `node_modules/`, `.venv/`, Gradle/Go/.NET builds while locking `.git`, `.env*`, lockfiles, and Docker VHDX volumes.
@@ -60,7 +60,7 @@ Benchmarked sequentially on the same Windows workstation (16 GB RAM, NVMe OS vol
 
 ```mermaid
 flowchart LR
-  UI["React 19 + Tailwind 4 + GSAP + 1 R3F Canvas"] -->|Strict Tauri 2 IPC| Desktop["src-tauri (RustyDisk.exe)"]
+  UI["React 19 + shadcn/ui + Tailwind 4 + Lenis + 1 R3F Liquid Glass Canvas"] -->|Strict Tauri 2 IPC| Desktop["src-tauri (RustyDisk.exe)"]
   Desktop --> Core["rustydisk-core\nAnalysis · BLAKE3 Dups · Cleanup · Dev/AI/Gaming"]
   CLI["rustydisk-cli.exe\nHeadless Benchmarks & Triage"] --> Core
   Core --> Platform["rustydisk-platform\nNtQueryDirectoryFile · DXGI VRAM · Registry · SHFileOperationW"]
@@ -91,13 +91,13 @@ pnpm tauri:dev     # launch hot-reload desktop shell
 pnpm cli:build
 
 # Desktop EXE + NSIS setup installer (src-tauri/target/release/bundle/nsis/)
-pnpm tauri:build
+pnpm tauri:build --no-sign
 
 # Microsoft Store AppContainer-compatible release binary (offlineInstaller WebView2)
-pnpm tauri build --config src-tauri/tauri.microsoftstore.conf.json --no-bundle
+pnpm tauri build --config src-tauri/tauri.microsoftstore.conf.json --no-bundle --no-sign
 ```
 
-See [docs/MICROSOFT_STORE.md](docs/MICROSOFT_STORE.md) for Windows App Certification Kit (`WACK`) and Store tile details, [SECURITY.md](SECURITY.md) for the threat model, and [DESIGN.md](DESIGN.md) for the **Ferrous Liquid** visual specification.
+See [docs/MICROSOFT_STORE.md](docs/MICROSOFT_STORE.md) for Windows App Certification Kit (`WACK`) and Store tile details, [SECURITY.md](SECURITY.md) for the threat model, and [DESIGN.md](DESIGN.md) for the **Obsidian Glass Atelier** design specification.
 
 ---
 

@@ -1,23 +1,25 @@
 import { useState } from 'react';
 import { AlertTriangle, ShieldAlert, Trash2 } from 'lucide-react';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '../ui/dialog';
-import { Button } from '../ui/button';
-import { Badge } from '../ui/badge';
-import { formatBytes } from '../../lib/format';
-import { useAppStore } from '../../store/use-app-store';
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { formatBytes } from '@/lib/format';
+import { useAppStore } from '@/store/use-app-store';
 
 export function ConfirmPruneModal() {
   const { pendingPrune, cancelPrune, confirmPrune, executingPrune } = useAppStore();
   const [permanent, setPermanent] = useState(false);
 
   return (
-    <Dialog
+    <AlertDialog
       open={Boolean(pendingPrune)}
       onOpenChange={(open) => {
         if (!open) {
@@ -26,36 +28,39 @@ export function ConfirmPruneModal() {
         }
       }}
     >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 text-[var(--accent-primary)]" />
+      <AlertDialogContent className="os-window max-w-lg border-border p-6">
+        <AlertDialogHeader className="text-left">
+          <AlertDialogTitle className="flex items-center gap-2 text-base font-semibold">
+            <ShieldAlert className="h-4 w-4 text-foreground" />
             <span>Confirm Safe Dry-Run Action</span>
-          </DialogTitle>
-          <DialogDescription>
+          </AlertDialogTitle>
+          <AlertDialogDescription className="text-xs text-muted-foreground">
             {pendingPrune?.title ?? 'Review exact verified target paths before execution.'}
-          </DialogDescription>
-        </DialogHeader>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
 
         {pendingPrune ? (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/75 px-3 py-2">
-              <div className="text-xs text-[var(--text-secondary)]">
-                Targets staged: <strong className="text-[var(--text-primary)]">{pendingPrune.paths.length}</strong>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background/60 px-3.5 py-2.5">
+              <div className="text-xs text-muted-foreground">
+                Targets staged:{' '}
+                <strong className="font-mono-num text-foreground">
+                  {pendingPrune.paths.length}
+                </strong>
               </div>
-              <Badge tone="accent" className="font-mono-num">
+              <Badge variant="secondary" className="font-mono-num">
                 Estimated recovery: {formatBytes(pendingPrune.estimatedBytes)}
               </Badge>
             </div>
 
             {pendingPrune.warningNote ? (
-              <div className="flex items-start gap-2 rounded-xl border border-[var(--semantic-warning)]/35 bg-[var(--semantic-warning)]/10 p-2.5 text-xs text-[var(--semantic-warning)]">
-                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 rounded-xl border border-destructive/35 bg-destructive/10 p-3 text-xs text-destructive">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{pendingPrune.warningNote}</span>
               </div>
             ) : null}
 
-            <div className="max-h-36 overflow-y-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2 font-mono-num text-[11px] text-[var(--text-secondary)] space-y-1">
+            <div className="font-mono-num max-h-36 space-y-1 overflow-y-auto rounded-xl border border-border bg-background/70 p-2.5 text-[11px] text-muted-foreground">
               {pendingPrune.paths.map((p) => (
                 <div key={p} className="truncate" title={p}>
                   {p}
@@ -63,29 +68,37 @@ export function ConfirmPruneModal() {
               ))}
             </div>
 
-            <label className="flex items-start gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs cursor-pointer">
-              <input
-                type="checkbox"
-                checked={permanent}
-                onChange={(e) => setPermanent(e.target.checked)}
-                className="mt-0.5 accent-[var(--semantic-danger)]"
-              />
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card/80 px-3.5 py-2.5">
               <div>
-                <div className="font-medium text-[var(--text-primary)]">
+                <div className="text-xs font-medium text-foreground">
                   Permanent deletion (bypass Windows Recycle Bin)
                 </div>
-                <div className="text-[11px] text-[var(--text-secondary)]">
-                  Leave unchecked for safe Recycle Bin recovery. Permanent deletion cannot be undone.
+                <div className="text-[11px] text-muted-foreground">
+                  Leave disabled for reversible Recycle Bin recovery.
                 </div>
               </div>
-            </label>
+              <Switch
+                checked={permanent}
+                onCheckedChange={setPermanent}
+                aria-label="Permanent deletion bypass Recycle Bin"
+              />
+            </div>
 
-            <div className="flex items-center justify-end gap-2 pt-1">
-              <Button variant="ghost" onClick={() => cancelPrune()} disabled={executingPrune}>
+            <AlertDialogFooter className="pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setPermanent(false);
+                  cancelPrune();
+                }}
+                disabled={executingPrune}
+              >
                 Cancel
               </Button>
               <Button
-                variant={permanent ? 'danger' : 'primary'}
+                type="button"
+                variant={permanent ? 'destructive' : 'default'}
                 disabled={executingPrune}
                 onClick={() => void confirmPrune(permanent)}
               >
@@ -98,10 +111,10 @@ export function ConfirmPruneModal() {
                       : 'Move to Recycle Bin'}
                 </span>
               </Button>
-            </div>
+            </AlertDialogFooter>
           </div>
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

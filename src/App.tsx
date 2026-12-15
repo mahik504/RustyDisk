@@ -1,4 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Lenis from 'lenis';
+import { X } from 'lucide-react';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
+import { GlassLighting } from './components/shell/glass-lighting';
 import { AppSidebar } from './components/layout/app-sidebar';
 import { CommandPalette } from './components/layout/command-palette';
 import { ConfirmPruneModal } from './components/layout/confirm-prune-modal';
@@ -36,10 +41,53 @@ export function App() {
     pollHardware,
   } = useAppStore();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const scrollWrapperRef = useRef<HTMLElement>(null);
+  const scrollContentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     void bootstrap();
   }, [bootstrap]);
+
+  useEffect(() => {
+    scrollWrapperRef.current?.scrollTo({ top: 0 });
+  }, [page]);
+
+  useEffect(() => {
+    const wrapper = scrollWrapperRef.current;
+    const content = scrollContentRef.current;
+    if (!wrapper || !content || typeof window === 'undefined') return;
+    if (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    let lenis: Lenis | null = null;
+    let rafId = 0;
+    try {
+      lenis = new Lenis({
+        wrapper,
+        content,
+        duration: 1.05,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        prevent: (node) =>
+          Boolean(node.closest('[data-lenis-prevent], [role="dialog"], [role="listbox"]')),
+      });
+      const raf = (time: number) => {
+        lenis?.raf(time);
+        rafId = requestAnimationFrame(raf);
+      };
+      rafId = requestAnimationFrame(raf);
+    } catch {
+      return;
+    }
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis?.destroy();
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -117,35 +165,45 @@ export function App() {
   }
 
   return (
-    <div className="cockpit-backdrop flex h-screen w-screen flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <WindowTitlebar onOpenMobileNav={() => setMobileNavOpen(true)} />
+    <TooltipProvider delayDuration={160}>
+      <div className="relative flex h-screen w-screen flex-col overflow-hidden text-foreground">
+        <GlassLighting />
+        <WindowTitlebar onOpenMobileNav={() => setMobileNavOpen(true)} />
 
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        <AppSidebar mobileOpen={mobileNavOpen} onCloseMobile={() => setMobileNavOpen(false)} />
+        <div className="flex min-h-0 flex-1 gap-2 overflow-hidden">
+          <AppSidebar mobileOpen={mobileNavOpen} onCloseMobile={() => setMobileNavOpen(false)} />
 
-        <main className="min-w-0 flex-1 overflow-y-auto px-4 pt-4 md:px-5">
-          {statusBanner ? (
-            <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-[var(--accent-telemetry)]/35 bg-[var(--bg-surface)] px-3.5 py-2 text-xs text-[var(--text-primary)]">
-              <span className="truncate">{statusBanner}</span>
-              <button
-                type="button"
-                onClick={() => setStatusBanner(null)}
-                className="text-[11px] font-medium text-[var(--accent-telemetry)] hover:underline cursor-pointer shrink-0"
-              >
-                Dismiss
-              </button>
+          <main
+            ref={scrollWrapperRef}
+            className="min-w-0 flex-1 overflow-y-auto px-4 pt-3 md:px-7 md:pt-4"
+          >
+            <div ref={scrollContentRef} className="mx-auto max-w-[1380px] pb-8">
+              {statusBanner ? (
+                <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs text-foreground shadow-xs">
+                  <span className="truncate">{statusBanner}</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => setStatusBanner(null)}
+                    aria-label="Dismiss notification"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              ) : null}
+
+              {renderWorkspace()}
             </div>
-          ) : null}
+          </main>
+        </div>
 
-          {renderWorkspace()}
-        </main>
+        <StatusStrip />
+        <CommandPalette />
+        <ConfirmPruneModal />
+        <AboutModal />
       </div>
-
-      <StatusStrip />
-      <CommandPalette />
-      <ConfirmPruneModal />
-      <AboutModal />
-    </div>
+    </TooltipProvider>
   );
 }
 

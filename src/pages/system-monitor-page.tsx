@@ -1,10 +1,17 @@
 import { Activity, BatteryCharging, Cpu, HardDrive, Network, Pause, Play, RefreshCw } from 'lucide-react';
-import { TelemetryAreaChart } from '../components/charts/telemetry-sparkline';
-import { Badge } from '../components/ui/badge';
-import { Button } from '../components/ui/button';
-import { GlassCard, CardHeader, CardTitle } from '../components/ui/card';
-import { formatBytes, formatBytesPerSec } from '../lib/format';
-import { useAppStore } from '../store/use-app-store';
+import { TelemetryAreaChart } from '@/components/charts/telemetry-sparkline';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { formatBytes, formatBytesPerSec } from '@/lib/format';
+import { useAppStore } from '@/store/use-app-store';
 
 export function SystemMonitorPage() {
   const {
@@ -35,176 +42,206 @@ export function SystemMonitorPage() {
       : 'Not supported';
 
   return (
-    <div className="space-y-4 pb-6">
-      <GlassCard className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-lg font-bold text-[var(--text-primary)]">
-            System Monitor & DXGI Telemetry
-          </h1>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Live CPU, Memory, per-adapter DXGI 1.4 Dedicated VRAM budget, network I/O, power status, and top CPU & memory consumers.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={telemetryIntervalMs}
-            onChange={(e) => setTelemetryIntervalMs(Number(e.target.value))}
-            className="h-8 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 text-xs font-mono-num text-[var(--text-primary)]"
-          >
-            <option value={1000}>1s High Rate</option>
-            <option value={2000}>2s Balanced</option>
-            <option value={5000}>5s Eco Poll</option>
-          </select>
-
-          <Button variant="secondary" onClick={() => setTelemetryPaused(!telemetryPaused)}>
-            {telemetryPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
-            <span>{telemetryPaused ? 'Resume' : 'Pause'}</span>
-          </Button>
-
-          <Button variant="primary" onClick={() => void pollHardware()}>
-            <RefreshCw className="h-3.5 w-3.5" />
-            <span>Sample Now</span>
-          </Button>
-        </div>
-      </GlassCard>
-
-      <GlassCard>
-        <TelemetryAreaChart
-          data={cpuRamData}
-          primaryLabel="CPU Utilization %"
-          secondaryLabel="Physical Memory %"
-          height={165}
-        />
-      </GlassCard>
-
-      {/* Sensor Cards */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <GlassCard className="space-y-2">
-          <CardHeader className="mb-1">
-            <CardTitle className="flex items-center gap-2">
-              <Cpu className="h-4 w-4 text-[var(--accent-primary)]" />
-              <span>Processor</span>
+    <div className="space-y-5 pb-8">
+      <Card className="glass-panel border-border py-5">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 pb-3">
+          <div>
+            <CardTitle className="font-editorial text-2xl font-normal tracking-tight">
+              System Monitor & DXGI Telemetry
             </CardTitle>
-            <Badge tone="accent" className="font-mono-num">
+            <CardDescription className="text-xs text-muted-foreground">
+              Live CPU, memory, per-adapter DXGI 1.4 dedicated VRAM budget, network I/O, power
+              status, and top resource consumers.
+            </CardDescription>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Select
+              value={String(telemetryIntervalMs)}
+              onValueChange={(v) => setTelemetryIntervalMs(Number(v))}
+            >
+              <SelectTrigger className="font-mono-num h-9 w-[150px] rounded-xl text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="glass-popover">
+                <SelectItem value="1000" className="font-mono-num text-xs">
+                  1s High Rate
+                </SelectItem>
+                <SelectItem value="2000" className="font-mono-num text-xs">
+                  2s Balanced
+                </SelectItem>
+                <SelectItem value="5000" className="font-mono-num text-xs">
+                  5s Eco Poll
+                </SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setTelemetryPaused(!telemetryPaused)}
+            >
+              {telemetryPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+              <span>{telemetryPaused ? 'Resume' : 'Pause'}</span>
+            </Button>
+
+            <Button type="button" variant="default" onClick={() => void pollHardware()}>
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>Sample Now</span>
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <TelemetryAreaChart
+            data={cpuRamData}
+            primaryLabel="CPU Utilization %"
+            secondaryLabel="Physical Memory %"
+            height={172}
+          />
+        </CardContent>
+      </Card>
+
+      {/* Hairline Sensor Grid */}
+      <div className="os-window grid grid-cols-1 gap-px bg-border md:grid-cols-2 xl:grid-cols-4">
+        <div className="space-y-2 bg-card p-4">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <Cpu className="h-4 w-4" />
+              <span>Processor</span>
+            </span>
+            <Badge variant="default" className="font-mono-num">
               {hardware ? `${hardware.cpuUsagePercent.toFixed(1)}%` : '--'}
             </Badge>
-          </CardHeader>
-          <div className="text-xs font-medium text-[var(--text-primary)] truncate" title={hardware?.cpuBrand}>
+          </div>
+          <div
+            className="truncate text-xs font-medium text-foreground"
+            title={hardware?.cpuBrand}
+          >
             {hardware?.cpuBrand ?? 'Unavailable'}
           </div>
-          <div className="font-mono-num text-[11px] text-[var(--text-secondary)]">
+          <div className="font-mono-num text-[11px] text-muted-foreground">
             {hardware ? `${hardware.cpuCores} logical cores · ${hardware.cpuFrequencyMhz} MHz` : '--'}
           </div>
-        </GlassCard>
+        </div>
 
-        <GlassCard className="space-y-2">
-          <CardHeader className="mb-1">
-            <CardTitle className="flex items-center gap-2">
-              <Activity className="h-4 w-4 text-[var(--accent-telemetry)]" />
+        <div className="space-y-2 bg-card p-4">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <Activity className="h-4 w-4" />
               <span>Memory</span>
-            </CardTitle>
-            <Badge tone="telemetry" className="font-mono-num">
+            </span>
+            <Badge variant="secondary" className="font-mono-num">
               {hardware ? `${hardware.memoryPercent.toFixed(1)}%` : '--'}
             </Badge>
-          </CardHeader>
-          <div className="font-mono-num text-sm font-bold text-[var(--text-primary)]">
+          </div>
+          <div className="font-mono-num text-sm font-semibold text-foreground">
             {hardware
               ? `${formatBytes(hardware.memoryUsedBytes)} / ${formatBytes(hardware.memoryTotalBytes)}`
               : '--'}
           </div>
-          <div className="font-mono-num text-[11px] text-[var(--text-secondary)]">
-            Swap: {hardware ? `${formatBytes(hardware.swapUsedBytes)} / ${formatBytes(hardware.swapTotalBytes)}` : '--'}
+          <div className="font-mono-num text-[11px] text-muted-foreground">
+            Swap:{' '}
+            {hardware
+              ? `${formatBytes(hardware.swapUsedBytes)} / ${formatBytes(hardware.swapTotalBytes)}`
+              : '--'}
           </div>
-        </GlassCard>
+        </div>
 
-        <GlassCard className="space-y-2">
-          <CardHeader className="mb-1">
-            <CardTitle className="flex items-center gap-2">
-              <HardDrive className="h-4 w-4 text-[var(--semantic-safe)]" />
+        <div className="space-y-2 bg-card p-4">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <HardDrive className="h-4 w-4" />
               <span>GPU & VRAM</span>
-            </CardTitle>
-            <Badge tone={gpu?.available ? 'safe' : 'warning'}>{gpu?.vendor ?? 'N/A'}</Badge>
-          </CardHeader>
-          <div className="text-xs font-medium text-[var(--text-primary)] truncate" title={gpu?.adapterName}>
+            </span>
+            <Badge variant="outline">{gpu?.vendor ?? 'N/A'}</Badge>
+          </div>
+          <div className="truncate text-xs font-medium text-foreground" title={gpu?.adapterName}>
             {gpu?.adapterName ?? 'Not supported'}
           </div>
-          <div className="font-mono-num text-xs text-[var(--accent-telemetry)] whitespace-nowrap">
+          <div className="font-mono-num whitespace-nowrap text-xs text-foreground">
             Dedicated: {vramString}
           </div>
-          <div className="font-mono-num text-[11px] text-[var(--text-secondary)]">
+          <div className="font-mono-num text-[11px] text-muted-foreground">
             Shared: {sharedVramString}
           </div>
-        </GlassCard>
+        </div>
 
-        <GlassCard className="space-y-2">
-          <CardHeader className="mb-1">
-            <CardTitle className="flex items-center gap-2">
-              <Network className="h-4 w-4 text-[var(--semantic-warning)]" />
+        <div className="space-y-2 bg-card p-4">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <Network className="h-4 w-4" />
               <span>Net & Power</span>
-            </CardTitle>
-            <Badge tone="neutral">
+            </span>
+            <Badge variant="outline">
               <BatteryCharging className="h-3 w-3" />
-              {hardware?.power.statusLabel ?? 'N/A'}
+              <span>{hardware?.power.statusLabel ?? 'N/A'}</span>
             </Badge>
-          </CardHeader>
-          <div className="font-mono-num text-xs text-[var(--text-primary)]">
+          </div>
+          <div className="font-mono-num text-xs text-foreground">
             Down: {hardware ? formatBytesPerSec(hardware.network.rxBytesPerSec) : '--'}
           </div>
-          <div className="font-mono-num text-xs text-[var(--text-secondary)]">
+          <div className="font-mono-num text-xs text-muted-foreground">
             Up: {hardware ? formatBytesPerSec(hardware.network.txBytesPerSec) : '--'} ·{' '}
             {hardware?.network.interfaceName ?? '--'}
           </div>
-        </GlassCard>
+        </div>
       </div>
 
-      {/* Top Consumers Split */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <GlassCard className="space-y-2.5">
-          <CardTitle>Top CPU Consumers</CardTitle>
-          {(hardware?.topCpuProcesses ?? []).map((proc) => (
-            <div
-              key={`cpu-${proc.pid}`}
-              className="flex items-center justify-between rounded-lg border border-[var(--border-hairline)]/60 bg-[var(--bg-canvas)]/60 px-3 py-2 text-xs"
-            >
-              <div className="min-w-0 truncate font-medium text-[var(--text-primary)]">
-                {proc.name}{' '}
-                <span className="font-mono-num text-[10px] text-[var(--text-secondary)]">
-                  #{proc.pid}
-                </span>
+      {/* Top Process Consumers */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <Card className="glass-panel border-border py-5">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold">Top CPU Consumers</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1.5">
+            {(hardware?.topCpuProcesses ?? []).map((proc) => (
+              <div
+                key={`cpu-${proc.pid}`}
+                className="flex items-center justify-between rounded-xl border border-border/70 bg-background/60 px-3.5 py-2 text-xs"
+              >
+                <div className="min-w-0 truncate font-medium text-foreground">
+                  {proc.name}{' '}
+                  <span className="font-mono-num text-[10px] text-muted-foreground">
+                    #{proc.pid}
+                  </span>
+                </div>
+                <div className="font-mono-num flex shrink-0 items-center gap-3">
+                  <span className="text-muted-foreground">{formatBytes(proc.memoryBytes)}</span>
+                  <span className="w-12 text-right font-semibold text-foreground">
+                    {proc.cpuPercent.toFixed(1)}%
+                  </span>
+                </div>
               </div>
-              <div className="font-mono-num flex items-center gap-3 shrink-0">
-                <span className="text-[var(--text-secondary)]">{formatBytes(proc.memoryBytes)}</span>
-                <span className="font-bold text-[var(--accent-primary)] w-12 text-right">
-                  {proc.cpuPercent.toFixed(1)}%
-                </span>
-              </div>
-            </div>
-          ))}
-        </GlassCard>
+            ))}
+          </CardContent>
+        </Card>
 
-        <GlassCard className="space-y-2.5">
-          <CardTitle>Top Memory Consumers</CardTitle>
-          {(hardware?.topMemoryProcesses ?? []).map((proc) => (
-            <div
-              key={`mem-${proc.pid}`}
-              className="flex items-center justify-between rounded-lg border border-[var(--border-hairline)]/60 bg-[var(--bg-canvas)]/60 px-3 py-2 text-xs"
-            >
-              <div className="min-w-0 truncate font-medium text-[var(--text-primary)]">
-                {proc.name}{' '}
-                <span className="font-mono-num text-[10px] text-[var(--text-secondary)]">
-                  #{proc.pid}
-                </span>
+        <Card className="glass-panel border-border py-5">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold">Top Memory Consumers</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1.5">
+            {(hardware?.topMemoryProcesses ?? []).map((proc) => (
+              <div
+                key={`mem-${proc.pid}`}
+                className="flex items-center justify-between rounded-xl border border-border/70 bg-background/60 px-3.5 py-2 text-xs"
+              >
+                <div className="min-w-0 truncate font-medium text-foreground">
+                  {proc.name}{' '}
+                  <span className="font-mono-num text-[10px] text-muted-foreground">
+                    #{proc.pid}
+                  </span>
+                </div>
+                <div className="font-mono-num flex shrink-0 items-center gap-3">
+                  <span className="text-muted-foreground">{proc.cpuPercent.toFixed(1)}%</span>
+                  <span className="w-20 text-right font-semibold text-foreground">
+                    {formatBytes(proc.memoryBytes)}
+                  </span>
+                </div>
               </div>
-              <div className="font-mono-num flex items-center gap-3 shrink-0">
-                <span className="text-[var(--text-secondary)]">{proc.cpuPercent.toFixed(1)}%</span>
-                <span className="font-bold text-[var(--accent-telemetry)] w-20 text-right">
-                  {formatBytes(proc.memoryBytes)}
-                </span>
-              </div>
-            </div>
-          ))}
-        </GlassCard>
+            ))}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

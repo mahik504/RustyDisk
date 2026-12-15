@@ -15,10 +15,11 @@ import type {
   KeeperRule,
   MaintenanceActionEntry,
   PlatformVolume,
-  RustyThemeId,
+  ResolvedMode,
   ScanProgressPayload,
   StartupEntry,
   SystemTuningEntry,
+  ThemeMode,
   WorkspacePageId,
 } from '../lib/types';
 
@@ -41,7 +42,8 @@ export interface PendingPrunePlan {
 interface AppState {
   isDesktop: boolean;
   page: WorkspacePageId;
-  themeId: RustyThemeId;
+  themeMode: ThemeMode;
+  resolvedMode: ResolvedMode;
   sidebarCollapsed: boolean;
   commandPaletteOpen: boolean;
   aboutOpen: boolean;
@@ -87,7 +89,7 @@ interface AppState {
   lastOutcome: DeletionOutcome | null;
 
   setPage: (page: WorkspacePageId) => void;
-  setThemeId: (theme: RustyThemeId) => void;
+  setThemeMode: (mode: ThemeMode) => void;
   toggleSidebar: () => void;
   setCommandPaletteOpen: (open: boolean) => void;
   setAboutOpen: (open: boolean) => void;
@@ -120,31 +122,41 @@ interface AppState {
   confirmPrune: (permanent: boolean) => Promise<DeletionOutcome | null>;
 }
 
-const THEME_STORAGE_KEY = 'rustydisk.theme.v1';
+const THEME_STORAGE_KEY = 'rustydisk.theme.mode.v1';
 const EXCLUSIONS_STORAGE_KEY = 'rustydisk.exclusions.v1';
 
-function readStoredTheme(): RustyThemeId {
+function readStoredThemeMode(): ThemeMode {
   try {
     const val = localStorage.getItem(THEME_STORAGE_KEY);
-    if (
-      val === 'ferrous-obsidian' ||
-      val === 'porcelain-glass' ||
-      val === 'liquid-cobalt' ||
-      val === 'titanium-graphite'
-    ) {
+    if (val === 'light' || val === 'dark' || val === 'system') {
       return val;
     }
   } catch {
     // Ignore storage errors
   }
-  return 'ferrous-obsidian';
+  return 'dark';
 }
 
-function applyThemeToDocument(themeId: RustyThemeId): void {
-  if (typeof document === 'undefined') return;
-  const html = document.documentElement;
-  html.setAttribute('data-theme', themeId);
-  html.setAttribute('data-mode', themeId === 'porcelain-glass' ? 'light' : 'dark');
+function resolveSystemMode(): ResolvedMode {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return 'dark';
+  }
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
+function resolveThemeMode(mode: ThemeMode): ResolvedMode {
+  return mode === 'system' ? resolveSystemMode() : mode;
+}
+
+function applyThemeToDocument(mode: ThemeMode): ResolvedMode {
+  const resolved = resolveThemeMode(mode);
+  if (typeof document !== 'undefined') {
+    const html = document.documentElement;
+    html.classList.toggle('dark', resolved === 'dark');
+    html.setAttribute('data-mode', resolved);
+    html.setAttribute('data-theme', resolved === 'dark' ? 'obsidian' : 'paper');
+  }
+  return resolved;
 }
 
 function readStoredExclusions(): string[] {
@@ -160,8 +172,22 @@ function readStoredExclusions(): string[] {
   return ['C:\\Windows\\WinSxS'];
 }
 
-const initialTheme = readStoredTheme();
-applyThemeToDocument(initialTheme);
+const initialThemeMode = readStoredThemeMode();
+const initialResolvedMode = applyThemeToDocument(initialThemeMode);
+
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+  const media = window.matchMedia('(prefers-color-scheme: light)');
+  const onMediaChange = () => {
+    const current = useAppStore.getState().themeMode;
+    if (current === 'system') {
+      const resolved = applyThemeToDocument('system');
+      useAppStore.setState({ resolvedMode: resolved });
+    }
+  };
+  if (typeof media.addEventListener === 'function') {
+    media.addEventListener('change', onMediaChange);
+  }
+}
 
 const isDesktop = hasDesktopRuntime();
 const preview = !isDesktop ? buildPreviewFixtures() : null;
@@ -169,7 +195,8 @@ const preview = !isDesktop ? buildPreviewFixtures() : null;
 export const useAppStore = create<AppState>((set, get) => ({
   isDesktop,
   page: 'overview',
-  themeId: initialTheme,
+  themeMode: initialThemeMode,
+  resolvedMode: initialResolvedMode,
   sidebarCollapsed: false,
   commandPaletteOpen: false,
   aboutOpen: false,
@@ -222,14 +249,14 @@ export const useAppStore = create<AppState>((set, get) => ({
   lastOutcome: null,
 
   setPage: (page) => set({ page }),
-  setThemeId: (themeId) => {
-    applyThemeToDocument(themeId);
+  setThemeMode: (themeMode) => {
+    const resolvedMode = applyThemeToDocument(themeMode);
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, themeId);
+      localStorage.setItem(THEME_STORAGE_KEY, themeMode);
     } catch {
       // Ignore
     }
-    set({ themeId });
+    set({ themeMode, resolvedMode });
   },
   toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),

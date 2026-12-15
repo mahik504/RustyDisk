@@ -104,10 +104,10 @@ const icoSizes = [16, 24, 32, 48, 64, 128, 256];
 const icoData = encodeIco(icoSizes.map(size => ({ size, data: renderPng(size) })));
 writeFileSync(join(iconsDir, 'icon.ico'), icoData);
 
-// Monochrome + Copper Tray icons
+// Monochrome Tray icon
 const traySvg = svgSource
-  .replace('stroke="#2D3C53"', 'stroke="#94A3B8" stroke-opacity="0.4"')
-  .replace('fill="#0A0D12"', 'fill="#0F172A"');
+  .replace('stroke="#27272A" stroke-width="4"', 'stroke="#A1A1AA" stroke-opacity="0.45" stroke-width="4"')
+  .replace('fill="#09090B"', 'fill="#09090B"');
 writeFileSync(join(iconsDir, 'tray-icon.png'), renderPng(64, traySvg));
 
 // Microsoft Store MSIX visual tile assets
@@ -124,15 +124,15 @@ for (const [name, size] of storeTiles) {
 }
 
 const wideSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 150" fill="none">
-  <rect width="310" height="150" fill="#0A0D12"/>
-  <rect x="0" y="147" width="310" height="3" fill="#FF6B35"/>
+  <rect width="310" height="150" fill="#000000"/>
+  <rect x="0" y="148" width="310" height="2" fill="#FAFAFA" fill-opacity="0.35"/>
   <svg x="108" y="28" width="94" height="94" viewBox="0 0 256 256">${svgSource.replace(/<\/?svg[^>]*>/g, '')}</svg>
 </svg>`;
 writeFileSync(join(storeDir, 'Wide310x150Logo.png'), renderPng(310, wideSvg));
 
 const nsisHeaderSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 57" fill="none">
-  <rect width="150" height="57" fill="#0A0D12"/>
-  <rect x="0" y="55" width="150" height="2" fill="#FF6B35"/>
+  <rect width="150" height="57" fill="#09090B"/>
+  <rect x="0" y="56" width="150" height="1" fill="#27272A"/>
   <svg x="98" y="8" width="40" height="40" viewBox="0 0 256 256">${svgSource.replace(/<\/?svg[^>]*>/g, '')}</svg>
 </svg>`;
 writeFileSync(
@@ -141,9 +141,9 @@ writeFileSync(
 );
 
 const nsisSidebarSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 314" fill="none">
-  <rect width="164" height="314" fill="#0A0D12"/>
-  <rect x="162" y="0" width="2" height="314" fill="#253044"/>
-  <circle cx="82" cy="112" r="64" fill="#FF6B35" fill-opacity="0.08"/>
+  <rect width="164" height="314" fill="#000000"/>
+  <rect x="163" y="0" width="1" height="314" fill="#27272A"/>
+  <circle cx="82" cy="112" r="64" fill="#FAFAFA" fill-opacity="0.04"/>
   <svg x="34" y="64" width="96" height="96" viewBox="0 0 256 256">${svgSource.replace(/<\/?svg[^>]*>/g, '')}</svg>
 </svg>`;
 writeFileSync(
@@ -151,4 +151,4 @@ writeFileSync(
   encodeBmp24(164, 314, renderRgba(164, 314, nsisSidebarSvg))
 );
 
-console.log('Generated RustyDisk PNG, ICO, tray, Microsoft Store MSIX, and NSIS assets cleanly.');
+console.log('Generated monochrome RustyDisk PNG, ICO, tray, Microsoft Store MSIX, and NSIS assets cleanly.');

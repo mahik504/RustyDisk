@@ -1,8 +1,6 @@
-export type RustyThemeId =
-  | 'ferrous-obsidian'
-  | 'porcelain-glass'
-  | 'liquid-cobalt'
-  | 'titanium-graphite';
+export type ThemeMode = 'light' | 'dark' | 'system';
+
+export type ResolvedMode = 'light' | 'dark';
 
 export type WorkspacePageId =
   | 'overview'

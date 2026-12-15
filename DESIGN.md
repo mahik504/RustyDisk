@@ -1,54 +1,54 @@
-# DESIGN — RustyDisk ("Ferrous Liquid")
+# DESIGN — RustyDisk ("Obsidian Glass Atelier")
 
-## 1. Product Personality & Visual World
-- **Concept:** **Ferrous Liquid** — precision aerospace storage instrumentation blending **dark brushed titanium (`#0A0D12`)**, **molten forge copper (`#FF6B35`)**, **liquid mercury cyan (`#38BDF8`)**, and calibrated **Liquid Glass** frosted panes (compositor `backdrop-filter`, subtle rim specular highlights, and thin hairline borders) with tactile `GSAP` choreography and one interactive `@react-three/fiber` **Liquid Aperture** centerpiece.
-- **Density Mode:** Cockpit Dense (`7 / 10`) paired with asymmetric Bento workspaces — high information clarity without spreadsheet fatigue.
-- **Banned Anti-Patterns (Never Ship):**
-  - Zero AI purple/magenta/neon glow gradients (`#A78BFA`/`#EC4899` aura blobs banned).
-  - Zero pure `#000000` voids or blurry text inside frosted surfaces (`contrast >= 4.5:1` enforced).
-  - Zero `Inter` or generic serifs (`Georgia`, `Times New Roman`).
-  - Zero emoji navigation icons (`Lucide` vector icons only).
-  - Zero flat text-only workspaces without visual composition charts or interactive triggers.
-  - Zero fake metrics, placeholder `%` numbers, or ungrounded hardware estimates (`Not supported` / `Unavailable` displayed distinctly from `0`).
+## 1. Visual Philosophy & UnSlop Discipline
+- **Aesthetic Direction:** High-contrast architectural monochrome inspired by calibrated precision desktop software and editorial hardware manuals — pure pitch obsidian (`rgb(0 0 0)`) in Dark Mode and warm archival paper (`rgb(248 247 243)`, `#F8F7F3`) in Light Mode, set on a subtle `5rem` / `1.25rem` coordinate graph grid.
+- **Anti-Slop Contract (Non-Negotiable):**
+  - Zero rainbow gradients, zero neon copper/purple/cyan card shadows, zero generic pill-badge walls, zero text overlays on charts that obscure values.
+  - Strictly restrained neutral grayscale hierarchy: focus is directed by stark contrast pills (`#FAFAFA` with `#09090B` ink in Dark Mode; `#09090B` with `#FFFFFF` ink in Light Mode), hairline `1px` structural dividers (`gap-px bg-border`), and `tabular-nums` alignment.
+  - One restrained informational highlight (`#38BDF8` / `#0284C7`) reserved solely for active disk telemetry / live readout beams, plus explicit semantic danger/warning tokens (`#EF4444` / `#B72E31`, `#F59E0B`) limited strictly to destructive confirmations and safety boundaries.
+  - Genuine **shadcn/ui** component primitives (`Button`, `Card`, `Badge`, `Dialog`, `AlertDialog`, `Command`, `Tabs`, `Table`, `Switch`, `Select`, `Progress`, `Breadcrumb`, `Tooltip`, `ScrollArea`, `Separator`) styled directly with our semantic tokens.
 
-## 2. Color System & Curated Themes
+## 2. Color System (Monochrome Editorial Tokens)
 
-### Theme 1: Ferrous Obsidian (Default Dark)
-| Token | Hex / Value | Role |
+### Dark Mode — Pitch Obsidian (`html.dark`)
+| Token | RGB / Hex | Role |
 | --- | --- | --- |
-| `--bg-canvas` | `#0A0D12` | Primary application shell & frame backdrop |
-| `--bg-surface` | `#111620` | Primary workspace panes & bento panels |
-| `--bg-surface-glass` | `rgba(17, 22, 32, 0.78)` | Frosted Liquid Glass cards & floating overlays (`backdrop-filter: blur(18px) saturate(160%)`) |
-| `--bg-elevated` | `#182030` | Popovers, Command Palette, Inspector drawers |
-| `--border-hairline` | `#253044` | 1px panel separators |
-| `--border-specular` | `rgba(255, 255, 255, 0.10)` | Top/left glass edge catchlight |
-| `--accent-primary` | `#FF6B35` | Primary Rust Forge CTA, active indicator bar, primary ring |
-| `--accent-primary-ink` | `#0A0D12` | Text on `#FF6B35` buttons |
-| `--accent-telemetry` | `#38BDF8` | Mercury Cyan — throughput gauges, read metrics, AI/telemetry series |
-| `--text-primary` | `#F1F5F9` | Primary UI labels and numerical readouts |
-| `--text-secondary` | `#94A3B8` | Supporting labels, paths, secondary units |
-| `--semantic-safe` | `#22C55E` | Safe regenerable artifacts & healthy SMART state |
-| `--semantic-warning` | `#F59E0B` | Review-required targets & elevated temperature |
-| `--semantic-danger` | `#F43F5E` | Destructive confirmation, guarded lock patterns |
+| `--background` | `0 0 0` (`#000000`) | Application shell & calibrated graph-paper canvas |
+| `--background-subtle` | `10 10 10` (`#0A0A0A`) | Window header, status strip, quiet wells |
+| `--card` | `18 18 18` (`#121212`) | Primary workspace panels & hairline bento cells |
+| `--surface` | `28 28 28` (`#1C1C1C`) | Interactive controls, hover wells, inputs |
+| `--border` | `42 42 42` (`#2A2A2A`) | 1px structural dividers & panel rims |
+| `--foreground` | `245 245 245` (`#F5F5F5`) | Primary headlines, labels, readouts |
+| `--muted-foreground` | `161 161 161` (`#A1A1A1`) | Secondary paths, units, metadata |
+| `--primary` | `250 250 250` (`#FAFAFA`) | Primary action pill & active nav indicator |
+| `--primary-foreground` | `9 9 11` (`#09090B`) | High-contrast ink on active white pills |
+| `--destructive` | `239 68 68` (`#EF4444`) | Destructive confirmation actions only |
 
-### Theme 2: Porcelain Glass (Light Studio)
-- `--bg-canvas`: `#F3F5F8`, `--bg-surface`: `#FFFFFF`, `--bg-surface-glass`: `rgba(255, 255, 255, 0.84)`, `--bg-elevated`: `#E9EEF5`, `--border-hairline`: `#D7E0EC`, `--accent-primary`: `#D9480F`, `--accent-primary-ink`: `#FFFFFF`, `--accent-telemetry`: `#0284C7`, `--text-primary`: `#0F172A`, `--text-secondary`: `#475569`.
+### Light Mode — Warm Archival Paper (`html[data-mode="light"]`)
+| Token | RGB / Hex | Role |
+| --- | --- | --- |
+| `--background` | `248 247 243` (`#F8F7F3`) | Warm editorial desktop backdrop |
+| `--background-subtle` | `241 239 234` (`#F1EFEA`) | Recessed tray & status surfaces |
+| `--card` | `255 254 252` (`#FFFEFC`) | Crisp paper cards & workspace cells |
+| `--surface` | `238 238 234` (`#EEEEEC`) | Hover fills & segmented toggle wells |
+| `--border` | `214 214 214` (`#D6D6D6`) | Crisp 1px architectural hairlines |
+| `--foreground` | `24 24 24` (`#181818`) | Deep archival ink |
+| `--muted-foreground` | `96 96 96` (`#606060`) | Subdued paths & units |
+| `--primary` | `9 9 11` (`#09090B`) | High-contrast action pill |
+| `--primary-foreground` | `255 255 255` (`#FFFFFF`) | Light text on dark action pills |
 
-### Theme 3: Liquid Cobalt (`#070B14` canvas, `#38BDF8` primary + `#22D3EE` teal highlight)
-### Theme 4: Titanium Graphite (`#0D0E11` canvas, `#F59E0B` amber primary + `#CBD5E1` steel secondary)
+## 3. Typography & 4px Rhythm
+- **Editorial Display / Cockpit Title:** `'Newsreader Variable'`, Georgia, serif (editorial weight `400`/`500`, `-0.02em` tracking) paired with `'Manrope Variable'` for crisp structural subheadings.
+- **UI Body & Controls:** `'Inter Variable'`, system-ui, sans-serif (`13px`–`14px`, weights `400`–`500`, clean sentence case).
+- **Paths, Bytes, Timestamps & Live Telemetry:** `'IBM Plex Mono'`, monospace (`tabular-nums`, `lining-nums`).
+- Spacing follows a strict `4px` base grid (`4, 8, 12, 16, 24, 32`).
 
-## 3. Typography & Numerical Precision
-- **Display / Headings:** `'Space Grotesk Variable'`, sans-serif (`-0.025em` tracking, weights `500`–`700`).
-- **UI Body & Controls:** `'Geist Variable'`, system-ui, sans-serif (`13px`–`14px`, crisp `1.45` leading).
-- **Paths, Hashes, Sizes & Telemetry:** `'Geist Mono Variable'`, monospace (`tabular-nums`, `lining-nums`).
+## 4. Apple Liquid Glass & Single 3D Aperture Canvas
+- **Pointer-Reactive Specular CSS (`GlassLighting`):** Uses `@property --glass-reactive` and a batched `requestAnimationFrame` pointer listener to project subtle specular reflections (`--glass-x`, `--glass-y`, `--glass-intensity`) across `.shell-island`, `.glass-panel`, and `.os-window` chrome without touching layout or repainting off-screen panels.
+- **Scoped Blur Discipline:** `backdrop-filter: blur(14px)` is strictly scoped to floating/sticky desktop chrome (floating `.shell-island` dock, modal dialogs, command palette, popovers) — never stacked across scrolling content tables.
+- **Single R3F Scene (`ow-3d-engineering`):** Exactly one `@react-three/fiber` `<Canvas dpr={[1, 2]}>` exists in the Overview cockpit (`LiquidApertureCanvas`), rendering a real refractive Apple Liquid Glass precision disk platter sculpture (`MeshTransmissionMaterial` + `<Environment>` studio `Lightformer` strips) with an immediate SVG fallback (`public/rustydisk-logo.svg`), clean unmount disposal, `webglcontextlost` recovery, and `prefers-reduced-motion` static bypass.
 
-## 4. 3D Liquid Aperture Scene & GSAP Motion
-- **Single R3F Canvas Rule (`ow-3d-engineering`):** Exactly one `@react-three/fiber` `<Canvas>` exists in the Overview cockpit (`LiquidApertureEmblem`), rendering a liquid chrome-copper procedural shader torus/orb inside `<Suspense>` with:
-  - SVG still fallback (`public/rustydisk-logo.svg`) visible immediately before WebGL init and whenever WebGL fails or `prefers-reduced-motion` is enabled.
-  - `dpr={[1, 2]}`, `frameloop` paused on `document.hidden`, explicit geometry/material/renderer disposal on unmount.
-- **GSAP Choreography (`gsap-react`):** All list staggers, metric ticker transitions, sidebar sliding indicator pills, and modal transitions run via `useGSAP()` scoped cleanly with automatic cleanup (`ctx.revert()`) and `gsap.matchMedia()` reduced-motion fallbacks. Animate exclusively with `transform` and `opacity`.
-
-## 5. Desktop Shell Geometry & Layout Principles
-- Custom frameless Windows 11 overlay titlebar (`38px` drag bar + crisp Win32 Minimize / Maximize / Close controls), collapsible sidebar (`228px` expanded / `60px` rail), persistent `28px` bottom telemetry status strip (`RustyDisk` · Scan Mode · Live Drive Space · `Ctrl+K` Command Palette).
-- All workspaces use asymmetric CSS Grids and visual summary charts at the top — never flat text lists alone — collapsing cleanly below `768px` (`0px` horizontal overflow).
-- All user-visible destructive operations require explicit review, live path revalidation, and Trash-by-default safeguards.
+## 5. Desktop Shell Geometry & Motion
+- **Frameless Window Bar:** Minimal `38px` top bar with drag region, active drive indicator, and native Win32 Minimize / Maximize / Close buttons.
+- **Floating Left Island Rail (`.shell-island`):** Rounded `24px` detached floating dock (`260px` expanded / `72px` collapsed), top brand mark + collapse trigger, inline `Search... CTRL+K` pill trigger, crisp active stark-white nav pill, and bottom 3-way **`Light / Dark / System`** segmented toggle + primary white CTA (`Analyze C:\`) + quiet Info dialog trigger.
+- **Smooth Motion (`Lenis` + `GSAP` + `Emil` timing):** Viewport smooth scrolling via `Lenis`, subtle entrance transitions (`cubic-bezier(0.22, 1, 0.36, 1)`, `140–220ms`), instant zero-lag Command Palette (`Ctrl+K`) and tactile `scale(0.97)` `:active` feedback.

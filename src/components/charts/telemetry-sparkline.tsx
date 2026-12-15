@@ -10,10 +10,10 @@ export function TelemetryAreaChart({
   data,
   primaryLabel = 'CPU %',
   secondaryLabel = 'RAM %',
-  primaryColor = '#ff6b35',
-  secondaryColor = '#38bdf8',
+  primaryColor = 'currentColor',
+  secondaryColor = 'rgb(var(--telemetry))',
   maxValue = 100,
-  height = 140,
+  height = 148,
 }: {
   data: SparkSeriesPoint[];
   primaryLabel?: string;
@@ -30,9 +30,9 @@ export function TelemetryAreaChart({
     return (
       <div
         style={{ height }}
-        className="flex items-center justify-center rounded-xl border border-dashed border-[var(--border-hairline)] text-xs text-[var(--text-secondary)]"
+        className="flex items-center justify-center rounded-xl border border-dashed border-border text-xs text-muted-foreground"
       >
-        Collecting live hardware waveform samples...
+        Collecting live hardware telemetry samples...
       </div>
     );
   }
@@ -53,21 +53,27 @@ export function TelemetryAreaChart({
   const secondPath = secondaryPts.length >= 2 ? `M ${secondaryPts.join(' L ')}` : null;
 
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
-        <div className="flex items-center gap-3 min-w-0">
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+        <div className="flex min-w-0 items-center gap-3.5">
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: primaryColor }} />
+            <span
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ backgroundColor: primaryColor }}
+            />
             <span>{primaryLabel}</span>
           </span>
           {secondPath ? (
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: secondaryColor }} />
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: secondaryColor }}
+              />
               <span>{secondaryLabel}</span>
             </span>
           ) : null}
         </div>
-        <span className="font-mono-num text-[var(--text-primary)] whitespace-nowrap shrink-0">
+        <span className="font-mono-num shrink-0 whitespace-nowrap text-foreground">
           {data[data.length - 1]?.primary.toFixed(1)}%
           {typeof data[data.length - 1]?.secondary === 'number'
             ? ` · ${data[data.length - 1]?.secondary?.toFixed(1)}%`
@@ -78,13 +84,13 @@ export function TelemetryAreaChart({
       <svg
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="none"
-        className="w-full overflow-hidden rounded-lg bg-[var(--bg-canvas)]/60 border border-[var(--border-hairline)]"
+        className="w-full overflow-hidden rounded-xl border border-border bg-background/70 text-foreground"
         style={{ height }}
       >
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={primaryColor} stopOpacity="0.34" />
-            <stop offset="100%" stopColor={primaryColor} stopOpacity="0.02" />
+            <stop offset="0%" stopColor={primaryColor} stopOpacity="0.22" />
+            <stop offset="100%" stopColor={primaryColor} stopOpacity="0.01" />
           </linearGradient>
         </defs>
         {[0.25, 0.5, 0.75].map((pct) => {
@@ -96,10 +102,9 @@ export function TelemetryAreaChart({
               x2={width - 10}
               y1={y}
               y2={y}
-              stroke="var(--border-hairline)"
-              strokeDasharray="3 4"
+              stroke="rgb(var(--border))"
+              strokeDasharray="3 5"
               strokeWidth="1"
-              vectorEffect="non-scaling-stroke"
             />
           );
         })}
@@ -109,20 +114,19 @@ export function TelemetryAreaChart({
             d={secondPath}
             fill="none"
             stroke={secondaryColor}
-            strokeWidth="1.8"
+            strokeWidth="1.65"
             strokeLinecap="round"
             strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
+            strokeOpacity="0.88"
           />
         ) : null}
         <path
           d={linePath}
           fill="none"
           stroke={primaryColor}
-          strokeWidth="2"
+          strokeWidth="1.9"
           strokeLinecap="round"
           strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
         />
       </svg>
     </div>

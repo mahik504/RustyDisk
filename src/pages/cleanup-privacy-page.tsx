@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCw, ShieldCheck, Sparkles, Trash2 } from 'lucide-react';
-import { AllocationCompositionBar } from '../components/charts/storage-treemap';
-import { Badge } from '../components/ui/badge';
-import { Button } from '../components/ui/button';
-import { GlassCard } from '../components/ui/card';
-import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs';
-import { formatBytes, formatNumber } from '../lib/format';
-import { desktopApi } from '../lib/tauri';
-import { useAppStore } from '../store/use-app-store';
+import { AllocationCompositionBar } from '@/components/charts/storage-treemap';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { formatBytes, formatNumber } from '@/lib/format';
+import { desktopApi } from '@/lib/tauri';
+import { useAppStore } from '@/store/use-app-store';
 
 export function CleanupPrivacyPage() {
   const { isDesktop, cleanup, cleanupScanning, runCleanupScan, requestPrune } = useAppStore();
@@ -52,24 +52,26 @@ export function CleanupPrivacyPage() {
   }
 
   return (
-    <div className="space-y-4 pb-6">
-      <GlassCard className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-5 pb-8">
+      <Card className="glass-panel border-border py-5">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 pb-3">
           <div>
-            <h1 className="font-display text-lg font-bold text-[var(--text-primary)]">
+            <CardTitle className="font-editorial text-2xl font-normal tracking-tight">
               Deep Cleanup & Browser Hygiene
-            </h1>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Declarative Windows cache discovery. Cleans container contents safely via Recycle Bin — preserves credentials, bookmarks, and lockfiles.
-            </p>
+            </CardTitle>
+            <CardDescription className="text-xs text-muted-foreground">
+              Declarative Windows cache discovery. Cleans container contents safely via Recycle
+              Bin — preserves credentials, bookmarks, and lockfiles.
+            </CardDescription>
           </div>
-          <div className="flex items-center gap-2">
-            <Button variant="secondary" onClick={selectSafeRecommended}>
-              <ShieldCheck className="h-3.5 w-3.5 text-[var(--semantic-safe)]" />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" onClick={selectSafeRecommended}>
+              <ShieldCheck className="h-3.5 w-3.5" />
               <span>Select Recommended</span>
             </Button>
             <Button
-              variant="primary"
+              type="button"
+              variant="default"
               disabled={cleanupScanning}
               onClick={() => void runCleanupScan()}
             >
@@ -77,12 +79,13 @@ export function CleanupPrivacyPage() {
               <span>{cleanupScanning ? 'Scanning...' : 'Rescan Caches'}</span>
             </Button>
           </div>
-        </div>
+        </CardHeader>
+        <CardContent>
+          <AllocationCompositionBar segments={categoryBreakdown} />
+        </CardContent>
+      </Card>
 
-        <AllocationCompositionBar segments={categoryBreakdown} />
-      </GlassCard>
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
           <TabsList>
             <TabsTrigger value="all">All ({cleanup?.candidates.length ?? 0})</TabsTrigger>
@@ -92,7 +95,8 @@ export function CleanupPrivacyPage() {
         </Tabs>
 
         <Button
-          variant={selectedItems.length > 0 ? 'primary' : 'secondary'}
+          type="button"
+          variant={selectedItems.length > 0 ? 'default' : 'outline'}
           disabled={selectedItems.length === 0}
           onClick={() =>
             requestPrune({
@@ -111,69 +115,72 @@ export function CleanupPrivacyPage() {
         </Button>
       </div>
 
-      <div className="space-y-2.5">
-        {filtered.map((item) => {
-          const checked = selectedIds.has(item.id);
-          return (
-            <GlassCard
-              key={item.id}
-              className="flex flex-wrap items-center justify-between gap-3 p-3.5"
-            >
-              <label className="flex min-w-0 flex-1 items-start gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => {
-                    const next = new Set(selectedIds);
-                    if (checked) next.delete(item.id);
-                    else next.add(item.id);
-                    setSelectedIds(next);
-                  }}
-                  className="mt-1 accent-[var(--accent-primary)]"
-                />
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-xs text-[var(--text-primary)]">
-                      {item.title}
-                    </span>
-                    <Badge tone={item.risk === 'Safe' ? 'safe' : 'warning'}>{item.risk}</Badge>
-                    {item.privacyRelated ? <Badge tone="telemetry">Privacy</Badge> : null}
-                  </div>
-                  <p className="text-xs text-[var(--text-secondary)]">{item.description}</p>
-                  <div className="truncate font-mono-num text-[11px] text-[var(--text-secondary)]">
-                    {item.path}
-                  </div>
-                </div>
-              </label>
-
-              <div className="flex items-center gap-3 shrink-0">
-                <div className="text-right font-mono-num">
-                  <div className="text-sm font-bold text-[var(--text-primary)]">
-                    {formatBytes(item.bytes)}
-                  </div>
-                  <div className="text-[11px] text-[var(--text-secondary)]">
-                    {formatNumber(item.fileCount)} files
-                  </div>
-                </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => void desktopApi.revealPath(item.path)}
-                >
-                  Reveal
-                </Button>
-              </div>
-            </GlassCard>
-          );
-        })}
-
+      <Card className="os-window overflow-hidden border-border py-0">
         {filtered.length === 0 ? (
-          <GlassCard className="py-10 text-center text-xs text-[var(--text-secondary)]">
-            <Sparkles className="mx-auto mb-2 h-5 w-5 text-[var(--accent-telemetry)]" />
+          <div className="py-12 text-center text-xs text-muted-foreground">
+            <Sparkles className="mx-auto mb-2 h-5 w-5 text-muted-foreground" />
             No cache candidates matched in this filter.
-          </GlassCard>
-        ) : null}
-      </div>
+          </div>
+        ) : (
+          <div className="divide-y divide-border">
+            {filtered.map((item) => {
+              const checked = selectedIds.has(item.id);
+              return (
+                <div
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-4 bg-card px-5 py-4 transition-colors hover:bg-secondary/40"
+                >
+                  <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => {
+                        const next = new Set(selectedIds);
+                        if (checked) next.delete(item.id);
+                        else next.add(item.id);
+                        setSelectedIds(next);
+                      }}
+                      className="mt-1 h-4 w-4 accent-foreground"
+                    />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-medium text-foreground">{item.title}</span>
+                        <Badge variant={item.risk === 'Safe' ? 'secondary' : 'outline'}>
+                          {item.risk}
+                        </Badge>
+                        {item.privacyRelated ? <Badge variant="outline">Privacy</Badge> : null}
+                      </div>
+                      <p className="text-xs text-muted-foreground">{item.description}</p>
+                      <div className="font-mono-num truncate text-[11px] text-muted-foreground">
+                        {item.path}
+                      </div>
+                    </div>
+                  </label>
+
+                  <div className="flex shrink-0 items-center gap-3">
+                    <div className="font-mono-num text-right">
+                      <div className="text-sm font-semibold text-foreground">
+                        {formatBytes(item.bytes)}
+                      </div>
+                      <div className="text-[11px] text-muted-foreground">
+                        {formatNumber(item.fileCount)} files
+                      </div>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void desktopApi.revealPath(item.path)}
+                    >
+                      Reveal
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

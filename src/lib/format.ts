@@ -24,7 +24,7 @@ export function formatBytesPerSec(bytesPerSec: number | null | undefined): strin
 
 export function formatNumber(count: number | null | undefined): string {
   if (count === null || count === undefined || Number.isNaN(count)) return '0';
-  return count.toLocaleString();
+  return count.toLocaleString('en-US');
 }
 
 export function formatDurationMs(ms: number | null | undefined): string {

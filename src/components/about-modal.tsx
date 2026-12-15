@@ -1,91 +1,96 @@
-import { ExternalLink, ShieldCheck, Cpu } from 'lucide-react';
+import { ExternalLink, ShieldCheck } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-} from './ui/dialog';
-import { Button } from './ui/button';
-import { Badge } from './ui/badge';
-import { desktopApi } from '../lib/tauri';
-import { useAppStore } from '../store/use-app-store';
+} from '@/components/ui/dialog';
+import { Separator } from '@/components/ui/separator';
+import { desktopApi } from '@/lib/tauri';
+import { useAppStore } from '@/store/use-app-store';
 
 export function AboutModal() {
   const { aboutOpen, setAboutOpen } = useAppStore();
 
   return (
     <Dialog open={aboutOpen} onOpenChange={setAboutOpen}>
-      <DialogContent className="w-[min(92vw,460px)]">
-        <DialogHeader>
+      <DialogContent className="os-window max-w-md border-border p-6">
+        <DialogHeader className="text-left">
           <div className="flex items-center gap-3">
             <img
               src="/rustydisk-logo.svg"
               alt="RustyDisk Logo"
-              className="h-12 w-12 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-1.5"
+              className="h-11 w-11 rounded-[12px]"
             />
             <div>
-              <DialogTitle className="flex items-center gap-2">
-                <span>RustyDisk</span>
-                <Badge tone="accent" className="font-mono-num">
-                  v1.0.0
-                </Badge>
+              <DialogTitle className="text-base font-semibold tracking-tight text-foreground">
+                RustyDisk
               </DialogTitle>
-              <DialogDescription>
-                Independent open-source Windows storage intelligence, developer vault & telemetry suite.
+              <DialogDescription className="font-mono-num text-xs text-muted-foreground">
+                Version 3.0.0 · Clean-Room Rust Engine
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
-        <div className="space-y-3 text-xs text-[var(--text-secondary)] leading-relaxed">
-          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 p-3 space-y-2">
-            <div className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
-              <Cpu className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-              <span>Clean-Room Native Architecture</span>
-            </div>
-            <p>
-              Engineered in Rust + Tauri 2 with batched Win32{' '}
-              <code className="font-mono-num text-[var(--text-primary)]">NtQueryDirectoryFile</code> traversal,
-              3-stage BLAKE3 deduplication, DXGI VRAM accounting, and strict read-only scan defaults.
-            </p>
+        <div className="space-y-3 text-xs leading-relaxed text-muted-foreground">
+          <p>
+            RustyDisk is an independent open-source Windows storage intelligence, deduplication,
+            and developer artifact cockpit powered by parallel NTFS/MFT scanning, staged BLAKE3
+            hashing, and Recycle-Bin-first safeguards.
+          </p>
+
+          <div className="flex flex-wrap gap-1.5">
+            <Badge variant="outline">MIT OR Apache-2.0</Badge>
+            <Badge variant="outline">Zero Telemetry</Badge>
+            <Badge variant="outline">Offline First</Badge>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="safe">
-              <ShieldCheck className="h-3 w-3" />
-              MIT OR Apache-2.0
-            </Badge>
-            <Badge tone="telemetry">Local-Only Telemetry</Badge>
-            <Badge tone="neutral">Microsoft Store & Desktop Ready</Badge>
-          </div>
+          <Separator />
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-hairline)]">
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void desktopApi.openExternal('https://github.com/rustydisk/RustyDisk')}
-              >
-                <ExternalLink className="h-3 w-3" />
-                <span>GitHub Repository</span>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  void desktopApi.openExternal('https://github.com/rustydisk/RustyDisk/blob/main/LICENSE')
-                }
-              >
-                <ExternalLink className="h-3 w-3" />
-                <span>MIT / Apache License</span>
-              </Button>
-            </div>
-            <Button variant="primary" size="sm" onClick={() => setAboutOpen(false)}>
-              Close
-            </Button>
+          <div className="flex items-center gap-2 rounded-xl border border-border bg-background/60 p-3 text-xs text-foreground">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-foreground" />
+            <span>
+              Destructive operations enforce canonical path checks, reparse/junction guards, and
+              Recycle Bin recovery by default.
+            </span>
           </div>
         </div>
+
+        <DialogFooter className="flex-row items-center justify-between gap-2 sm:justify-between">
+          <div className="flex gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void desktopApi.openExternal('https://github.com/rustydisk/RustyDisk')}
+            >
+              <span>GitHub</span>
+              <ExternalLink className="h-3 w-3" />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                void desktopApi.openExternal(
+                  'https://github.com/rustydisk/RustyDisk/blob/main/LICENSE',
+                )
+              }
+            >
+              <span>License</span>
+              <ExternalLink className="h-3 w-3" />
+            </Button>
+          </div>
+
+          <Button type="button" variant="default" size="sm" onClick={() => setAboutOpen(false)}>
+            Close
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

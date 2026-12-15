@@ -1,23 +1,38 @@
 import { useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
-  ChevronRight,
   Copy,
+  File as FileIcon,
   Folder,
   FolderOpen,
-  File as FileIcon,
   Play,
   Square,
   Trash2,
 } from 'lucide-react';
-import { StorageTreemap, AllocationCompositionBar } from '../components/charts/storage-treemap';
-import { Badge } from '../components/ui/badge';
-import { Button } from '../components/ui/button';
-import { GlassCard, CardHeader, CardTitle } from '../components/ui/card';
-import { formatBytes, formatDurationMs, formatNumber, formatRelativeTime } from '../lib/format';
-import { desktopApi } from '../lib/tauri';
-import type { AnalysisNode } from '../lib/types';
-import { useAppStore } from '../store/use-app-store';
+import { AllocationCompositionBar, StorageTreemap } from '@/components/charts/storage-treemap';
+import { Badge } from '@/components/ui/badge';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { formatBytes, formatDurationMs, formatNumber, formatRelativeTime } from '@/lib/format';
+import { desktopApi } from '@/lib/tauri';
+import type { AnalysisNode } from '@/lib/types';
+import { useAppStore } from '@/store/use-app-store';
 
 export function ExplorerPage() {
   const {
@@ -99,151 +114,182 @@ export function ExplorerPage() {
   }
 
   return (
-    <div className="space-y-4 pb-6">
-      {/* Control Header */}
-      <GlassCard className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={selectedRoot}
-            onChange={(e) => {
-              setSelectedRoot(e.target.value);
-              setCurrentDir(null);
-            }}
-            className="h-8 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 text-xs font-mono-num text-[var(--text-primary)]"
-          >
-            {volumes.map((v) => (
-              <option key={v.mountPoint} value={v.mountPoint}>
-                {v.mountPoint} ({formatBytes(v.usedBytes)} used)
-              </option>
-            ))}
-            {!volumes.some((v) => v.mountPoint === selectedRoot) ? (
-              <option value={selectedRoot}>{selectedRoot}</option>
-            ) : null}
-          </select>
-
-          <Button variant="secondary" onClick={() => void handleChooseFolder()}>
-            <FolderOpen className="h-3.5 w-3.5" />
-            <span>Choose Folder</span>
-          </Button>
-
-          {analyzing ? (
-            <Button variant="danger" onClick={() => void cancelAnalyze()}>
-              <Square className="h-3.5 w-3.5" />
-              <span>Stop Scan</span>
-            </Button>
-          ) : (
-            <Button
-              variant="primary"
-              onClick={() => {
+    <div className="space-y-5 pb-8">
+      {/* Toolbar Control Header */}
+      <Card className="glass-panel border-border py-4">
+        <CardContent className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Select
+              value={selectedRoot}
+              onValueChange={(value) => {
+                setSelectedRoot(value);
                 setCurrentDir(null);
                 setSelectedNode(null);
-                void runAnalyze(selectedRoot);
               }}
             >
-              <Play className="h-3.5 w-3.5" />
-              <span>Run Scan</span>
-            </Button>
-          )}
-        </div>
+              <SelectTrigger className="font-mono-num h-9 w-[220px] rounded-xl text-xs">
+                <SelectValue placeholder="Select volume" />
+              </SelectTrigger>
+              <SelectContent className="glass-popover">
+                {volumes.map((v) => (
+                  <SelectItem key={v.mountPoint} value={v.mountPoint} className="font-mono-num text-xs">
+                    {v.mountPoint} ({formatBytes(v.usedBytes)} used)
+                  </SelectItem>
+                ))}
+                {!volumes.some((v) => v.mountPoint === selectedRoot) ? (
+                  <SelectItem value={selectedRoot} className="font-mono-num text-xs">
+                    {selectedRoot}
+                  </SelectItem>
+                ) : null}
+              </SelectContent>
+            </Select>
 
-        {analysis ? (
-          <div className="flex flex-wrap items-center gap-2 font-mono-num text-[11px]">
-            <Badge tone="telemetry">{analysis.engine}</Badge>
-            <Badge tone="neutral">{formatDurationMs(analysis.elapsedMs)}</Badge>
-            <Badge tone="neutral">{formatNumber(analysis.totalFiles)} files</Badge>
-            <Badge tone="accent">{formatBytes(analysis.totalAllocatedBytes)} on disk</Badge>
+            <Button type="button" variant="outline" onClick={() => void handleChooseFolder()}>
+              <FolderOpen className="h-3.5 w-3.5" />
+              <span>Choose Folder</span>
+            </Button>
+
+            {analyzing ? (
+              <Button type="button" variant="destructive" onClick={() => void cancelAnalyze()}>
+                <Square className="h-3.5 w-3.5" />
+                <span>Stop Scan</span>
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="default"
+                onClick={() => {
+                  setCurrentDir(null);
+                  setSelectedNode(null);
+                  void runAnalyze(selectedRoot);
+                }}
+              >
+                <Play className="h-3.5 w-3.5" />
+                <span>Run Scan</span>
+              </Button>
+            )}
           </div>
-        ) : null}
-      </GlassCard>
+
+          {analysis ? (
+            <div className="font-mono-num flex flex-wrap items-center gap-1.5 text-[11px]">
+              <Badge variant="outline">{analysis.engine}</Badge>
+              <Badge variant="secondary">{formatDurationMs(analysis.elapsedMs)}</Badge>
+              <Badge variant="secondary">{formatNumber(analysis.totalFiles)} files</Badge>
+              <Badge variant="default">{formatBytes(analysis.totalAllocatedBytes)} allocated</Badge>
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
 
       {analyzing && scanProgress ? (
-        <GlassCard className="border-[var(--accent-primary)]/50 py-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-mono-num text-[var(--accent-primary)]">
-              Enumerating · {formatNumber(scanProgress.files)} files · {formatBytes(scanProgress.bytes)}
-            </span>
-            <span className="truncate max-w-[55%] font-mono-num text-[var(--text-secondary)]">
-              {scanProgress.currentPath}
-            </span>
-          </div>
-        </GlassCard>
+        <Card className="glass-panel border-border py-3.5">
+          <CardContent className="space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-mono-num font-medium text-foreground">
+                Enumerating · {formatNumber(scanProgress.files)} files ·{' '}
+                {formatBytes(scanProgress.bytes)}
+              </span>
+              <span className="font-mono-num max-w-[55%] truncate text-muted-foreground">
+                {scanProgress.currentPath}
+              </span>
+            </div>
+            <Progress value={66} className="h-1.5 animate-pulse" />
+          </CardContent>
+        </Card>
       ) : null}
 
       {analysisError ? (
-        <div className="rounded-xl border border-[var(--semantic-danger)]/50 bg-[var(--semantic-danger)]/10 p-3 text-xs text-[var(--semantic-danger)]">
+        <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-3.5 text-xs text-destructive">
           {analysisError}
         </div>
       ) : null}
 
-      {/* Breadcrumbs & Visual Treemap */}
-      <GlassCard className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <nav aria-label="Folder breadcrumbs" className="flex flex-wrap items-center gap-1 text-xs">
-            {breadcrumbs.map((crumb, idx) => (
-              <span key={crumb.path} className="inline-flex items-center gap-1">
-                {idx > 0 ? <ChevronRight className="h-3 w-3 text-[var(--text-secondary)]" /> : null}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCurrentDir(crumb.path);
-                    setSelectedNode(null);
-                  }}
-                  className="rounded px-1.5 py-0.5 font-mono-num hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
-                >
-                  {crumb.label}
-                </button>
-              </span>
-            ))}
-          </nav>
+      {/* Breadcrumbs + Monochrome Treemap */}
+      <Card className="glass-panel border-border py-5">
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Breadcrumb>
+              <BreadcrumbList>
+                {breadcrumbs.map((crumb, idx) => {
+                  const isLast = idx === breadcrumbs.length - 1;
+                  return (
+                    <span key={crumb.path} className="inline-flex items-center gap-1.5">
+                      {idx > 0 ? <BreadcrumbSeparator /> : null}
+                      <BreadcrumbItem>
+                        {isLast ? (
+                          <BreadcrumbPage className="font-mono-num text-xs font-medium">
+                            {crumb.label}
+                          </BreadcrumbPage>
+                        ) : (
+                          <BreadcrumbLink
+                            href={`#${crumb.path}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setCurrentDir(crumb.path);
+                              setSelectedNode(null);
+                            }}
+                            className="font-mono-num cursor-pointer text-xs"
+                          >
+                            {crumb.label}
+                          </BreadcrumbLink>
+                        )}
+                      </BreadcrumbItem>
+                    </span>
+                  );
+                })}
+              </BreadcrumbList>
+            </Breadcrumb>
 
-          <span className="font-mono-num text-xs text-[var(--text-secondary)]">
-            Slice total: <strong className="text-[var(--text-primary)]">{formatBytes(activeDirTotal)}</strong>
-          </span>
-        </div>
-
-        <StorageTreemap
-          nodes={currentChildren}
-          selectedPath={selectedNode?.path ?? null}
-          onSelect={(node) => setSelectedNode(node)}
-          onDrill={(path) => {
-            if (analysis?.allDirs[path]) {
-              setCurrentDir(path);
-              setSelectedNode(null);
-            }
-          }}
-        />
-
-        {analysis && analysis.extensions.length > 0 ? (
-          <AllocationCompositionBar
-            segments={analysis.extensions.slice(0, 6).map((e) => ({
-              label: e.extension,
-              bytes: e.allocatedBytes,
-            }))}
-          />
-        ) : null}
-      </GlassCard>
-
-      {/* Bottom Split: Virtualized Tree Table + Inspector */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <GlassCard className="lg:col-span-8 p-0 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-4 py-2.5 text-xs">
-            <span className="font-display font-semibold text-[var(--text-primary)]">
-              Directory Contents ({currentChildren.length})
-            </span>
-            <span className="font-mono-num text-[11px] text-[var(--text-secondary)]">
-              Allocated vs Logical
+            <span className="font-mono-num text-xs text-muted-foreground">
+              Slice total:{' '}
+              <strong className="font-medium text-foreground">
+                {formatBytes(activeDirTotal)}
+              </strong>
             </span>
           </div>
 
-          <div ref={parentRef} className="h-[340px] overflow-auto">
+          <StorageTreemap
+            nodes={currentChildren}
+            selectedPath={selectedNode?.path ?? null}
+            onSelect={(node) => setSelectedNode(node)}
+            onDrill={(path) => {
+              if (analysis?.allDirs[path]) {
+                setCurrentDir(path);
+                setSelectedNode(null);
+              }
+            }}
+          />
+
+          {analysis && analysis.extensions.length > 0 ? (
+            <AllocationCompositionBar
+              segments={analysis.extensions.slice(0, 6).map((e) => ({
+                label: e.extension,
+                bytes: e.allocatedBytes,
+              }))}
+            />
+          ) : null}
+        </CardContent>
+      </Card>
+
+      {/* Bottom Split: Virtualized Directory Contents + Inspector */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <Card className="glass-panel overflow-hidden border-border py-0 lg:col-span-8">
+          <div className="flex items-center justify-between border-b border-border px-5 py-3 text-xs">
+            <span className="font-medium text-foreground">
+              Directory Contents ({currentChildren.length})
+            </span>
+            <span className="font-mono-num text-[11px] text-muted-foreground">
+              Allocated Share & Size
+            </span>
+          </div>
+
+          <div ref={parentRef} data-lenis-prevent className="h-[348px] overflow-auto">
             {currentChildren.length === 0 ? (
-              <div className="flex h-full items-center justify-center text-xs text-[var(--text-secondary)]">
+              <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
                 Empty or unindexed subtree.
               </div>
             ) : (
-              <div
-                style={{ height: `${rowVirtualizer.getTotalSize()}px`, position: 'relative' }}
-              >
+              <div style={{ height: `${rowVirtualizer.getTotalSize()}px`, position: 'relative' }}>
                 {rowVirtualizer.getVirtualItems().map((vRow) => {
                   const node = currentChildren[vRow.index];
                   if (!node) return null;
@@ -268,37 +314,35 @@ export function ExplorerPage() {
                           setSelectedNode(null);
                         }
                       }}
-                      className={`flex items-center justify-between border-b border-[var(--border-hairline)]/60 px-4 text-xs transition-colors cursor-pointer ${
-                        active ? 'bg-[var(--bg-elevated)]/85' : 'hover:bg-[var(--bg-elevated)]/45'
+                      className={`flex cursor-pointer items-center justify-between border-b border-border/60 px-5 text-xs transition-colors ${
+                        active ? 'bg-secondary/90' : 'hover:bg-secondary/45'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0 pr-3">
+                      <div className="flex min-w-0 items-center gap-2.5 pr-3">
                         {node.isDir ? (
-                          <Folder className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                          <Folder className="h-4 w-4 shrink-0 text-foreground" />
                         ) : (
-                          <FileIcon className="h-4 w-4 shrink-0 text-[var(--accent-telemetry)]" />
+                          <FileIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
                         )}
-                        <span className="truncate font-medium text-[var(--text-primary)]">
-                          {node.name}
-                        </span>
+                        <span className="truncate font-medium text-foreground">{node.name}</span>
                         {node.isDir ? (
-                          <span className="hidden font-mono-num text-[10px] text-[var(--text-secondary)] sm:inline">
+                          <span className="font-mono-num hidden text-[10px] text-muted-foreground sm:inline">
                             {formatNumber(node.fileCount)} files
                           </span>
                         ) : null}
                       </div>
 
-                      <div className="flex items-center gap-3 shrink-0 font-mono-num">
-                        <div className="hidden w-20 overflow-hidden rounded-full bg-[var(--bg-canvas)] h-1.5 sm:block">
+                      <div className="font-mono-num flex shrink-0 items-center gap-3">
+                        <div className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-border sm:block">
                           <div
-                            className="h-full bg-[var(--accent-telemetry)]"
+                            className="h-full bg-foreground/85"
                             style={{ width: `${Math.min(100, pct).toFixed(1)}%` }}
                           />
                         </div>
-                        <span className="w-12 text-right text-[11px] text-[var(--text-secondary)]">
+                        <span className="w-12 text-right text-[11px] text-muted-foreground">
                           {pct.toFixed(1)}%
                         </span>
-                        <span className="w-20 text-right font-semibold text-[var(--text-primary)]">
+                        <span className="w-20 text-right font-semibold text-foreground">
                           {formatBytes(node.allocatedBytes)}
                         </span>
                       </div>
@@ -308,68 +352,68 @@ export function ExplorerPage() {
               </div>
             )}
           </div>
-        </GlassCard>
+        </Card>
 
-        <GlassCard className="lg:col-span-4 flex flex-col justify-between gap-3">
-          <div>
-            <CardHeader>
-              <CardTitle>Target Inspector</CardTitle>
+        <Card className="glass-panel flex flex-col justify-between border-border py-5 lg:col-span-4">
+          <div className="space-y-4">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-0">
+              <CardTitle className="text-sm font-semibold">Target Inspector</CardTitle>
               {selectedNode ? (
-                <Badge tone={selectedNode.isDir ? 'accent' : 'telemetry'}>
-                  {selectedNode.isDir ? 'Directory' : 'File'}
-                </Badge>
+                <Badge variant="outline">{selectedNode.isDir ? 'Directory' : 'File'}</Badge>
               ) : null}
             </CardHeader>
 
-            {selectedNode ? (
-              <div className="space-y-3 text-xs">
-                <div>
-                  <div className="font-semibold text-[var(--text-primary)] break-all">
-                    {selectedNode.name}
+            <CardContent className="space-y-3 pt-0 text-xs">
+              {selectedNode ? (
+                <>
+                  <div>
+                    <div className="break-all font-medium text-foreground">{selectedNode.name}</div>
+                    <div className="font-mono-num mt-1.5 break-all rounded-xl border border-border bg-background/70 p-2.5 text-[11px] text-muted-foreground">
+                      {selectedNode.path}
+                    </div>
                   </div>
-                  <div className="mt-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2 font-mono-num text-[11px] text-[var(--text-secondary)] break-all">
-                    {selectedNode.path}
-                  </div>
-                </div>
 
-                <div className="grid grid-cols-2 gap-2 font-mono-num">
-                  <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/60 p-2">
-                    <div className="text-[10px] text-[var(--text-secondary)]">Allocated Size</div>
-                    <div className="font-semibold text-[var(--text-primary)]">
-                      {formatBytes(selectedNode.allocatedBytes)}
+                  <div className="font-mono-num grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border">
+                    <div className="bg-card p-2.5">
+                      <div className="text-[10px] text-muted-foreground">Allocated</div>
+                      <div className="font-semibold text-foreground">
+                        {formatBytes(selectedNode.allocatedBytes)}
+                      </div>
+                    </div>
+                    <div className="bg-card p-2.5">
+                      <div className="text-[10px] text-muted-foreground">Logical</div>
+                      <div className="font-semibold text-foreground">
+                        {formatBytes(selectedNode.logicalBytes)}
+                      </div>
+                    </div>
+                    <div className="bg-card p-2.5">
+                      <div className="text-[10px] text-muted-foreground">Files</div>
+                      <div className="font-semibold text-foreground">
+                        {formatNumber(selectedNode.fileCount)}
+                      </div>
+                    </div>
+                    <div className="bg-card p-2.5">
+                      <div className="text-[10px] text-muted-foreground">Modified</div>
+                      <div className="font-semibold text-foreground">
+                        {formatRelativeTime(selectedNode.modifiedMs)}
+                      </div>
                     </div>
                   </div>
-                  <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/60 p-2">
-                    <div className="text-[10px] text-[var(--text-secondary)]">Logical Size</div>
-                    <div className="font-semibold text-[var(--text-primary)]">
-                      {formatBytes(selectedNode.logicalBytes)}
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/60 p-2">
-                    <div className="text-[10px] text-[var(--text-secondary)]">Files</div>
-                    <div className="font-semibold text-[var(--text-primary)]">
-                      {formatNumber(selectedNode.fileCount)}
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/60 p-2">
-                    <div className="text-[10px] text-[var(--text-secondary)]">Modified</div>
-                    <div className="font-semibold text-[var(--text-primary)]">
-                      {formatRelativeTime(selectedNode.modifiedMs)}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                Select any item in the treemap or list to inspect cluster allocation vs logical file bytes, reveal in Explorer, or stage Recycle Bin cleanup.
-              </p>
-            )}
+                </>
+              ) : (
+                <p className="leading-relaxed text-muted-foreground">
+                  Select an entry in the treemap or directory list to compare allocated vs logical
+                  size, reveal in Explorer, or stage Recycle Bin removal.
+                </p>
+              )}
+            </CardContent>
           </div>
 
           {selectedNode ? (
-            <div className="flex flex-wrap gap-2 border-t border-[var(--border-hairline)] pt-3">
+            <div className="mx-6 flex flex-wrap gap-2 border-t border-border pt-4">
               {selectedNode.isDir && analysis?.allDirs[selectedNode.path] ? (
                 <Button
+                  type="button"
                   size="sm"
                   variant="secondary"
                   onClick={() => {
@@ -381,6 +425,7 @@ export function ExplorerPage() {
                 </Button>
               ) : null}
               <Button
+                type="button"
                 size="sm"
                 variant="outline"
                 onClick={() => {
@@ -392,6 +437,7 @@ export function ExplorerPage() {
                 <span>Copy</span>
               </Button>
               <Button
+                type="button"
                 size="sm"
                 variant="outline"
                 onClick={() => void desktopApi.revealPath(selectedNode.path)}
@@ -399,8 +445,9 @@ export function ExplorerPage() {
                 Reveal
               </Button>
               <Button
+                type="button"
                 size="sm"
-                variant="danger"
+                variant="destructive"
                 onClick={() =>
                   requestPrune({
                     category: 'Disk Explorer',
@@ -418,7 +465,7 @@ export function ExplorerPage() {
               </Button>
             </div>
           ) : null}
-        </GlassCard>
+        </Card>
       </div>
     </div>
   );
