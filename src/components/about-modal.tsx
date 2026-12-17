@@ -31,7 +31,7 @@ export function AboutModal() {
                 RustyDisk
               </DialogTitle>
               <DialogDescription className="font-mono-num text-xs text-muted-foreground">
-                Version 3.0.0 · Clean-Room Rust Engine
+                Version 1.0.0 · Clean-Room Rust Engine
               </DialogDescription>
             </div>
           </div>
@@ -67,7 +67,7 @@ export function AboutModal() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => void desktopApi.openExternal('https://github.com/rustydisk/RustyDisk')}
+              onClick={() => void desktopApi.openExternal('https://github.com/mahik504/RustyDisk')}
             >
               <span>GitHub</span>
               <ExternalLink className="h-3 w-3" />
@@ -78,7 +78,7 @@ export function AboutModal() {
               size="sm"
               onClick={() =>
                 void desktopApi.openExternal(
-                  'https://github.com/rustydisk/RustyDisk/blob/main/LICENSE',
+                  'https://github.com/mahik504/RustyDisk/blob/main/LICENSE',
                 )
               }
             >

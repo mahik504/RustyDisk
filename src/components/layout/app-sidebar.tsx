@@ -315,7 +315,7 @@ export function AppSidebar({
                 <Info className="h-3 w-3" />
                 <span>About RustyDisk</span>
               </span>
-              <span className="font-mono-num">v3.0.0</span>
+              <span className="font-mono-num">v1.0.0</span>
             </button>
           </>
         ) : (

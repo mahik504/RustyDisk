@@ -7,12 +7,10 @@ const ROOT_FILES = [
   'index.html',
   'package.json',
   'README.md',
-  'ARCHITECTURE.md',
   'CHANGELOG.md',
   'CONTRIBUTING.md',
   'SECURITY.md',
   'DESIGN.md',
-  'PRODUCT.md',
   'LICENSE',
 ];
 const TEXT_EXTS = new Set(['.ts', '.tsx', '.css', '.rs', '.toml', '.json', '.md', '.html', '.svg']);

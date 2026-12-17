@@ -17,8 +17,7 @@
     {
       "identifier": "opener:allow-open-url",
       "allow": [
-        { "url": "https://github.com/rustydisk/*" },
-        { "url": "https://rustydisk.dev/*" }
+        { "url": "https://github.com/mahik504/*" }
       ]
     }
   ]
