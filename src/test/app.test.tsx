@@ -42,15 +42,15 @@ describe('RustyDisk cockpit application & theme safety', () => {
     expect(screen.getByText('Top Memory Consumers')).toBeTruthy();
   });
 
-  it('switches obsidian dark and warm archival light modes cleanly', () => {
+  it('switches silicon dark and cyanotype light modes cleanly', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
-    fireEvent.click(screen.getByText('Archival Paper (Light)'));
+    fireEvent.click(screen.getByText('Cyanotype Vellum (Light)'));
     expect(document.documentElement.getAttribute('data-theme')).toBe('paper');
     expect(document.documentElement.getAttribute('data-mode')).toBe('light');
     expect(document.documentElement.classList.contains('dark')).toBe(false);
 
-    fireEvent.click(screen.getByText('Obsidian Dark'));
+    fireEvent.click(screen.getByText('Silicon Rig (Dark)'));
     expect(document.documentElement.getAttribute('data-theme')).toBe('obsidian');
     expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
@@ -62,5 +62,12 @@ describe('RustyDisk cockpit application & theme safety', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Prune Safe Builds' }));
     expect(screen.getByText('Confirm Safe Dry-Run Action')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Move to Recycle Bin' })).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole('switch', { name: 'Permanent deletion bypass Recycle Bin' }),
+    );
+    expect(
+      screen.getByRole('button', { name: 'Hold 1.4s to Permanently Delete' }),
+    ).toBeTruthy();
   });
 });

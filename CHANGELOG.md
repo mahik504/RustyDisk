@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Frontend overhaul (`Silicon Metrology & Cyanotype Vellum`)
+
+- Redesigned the desktop shell from detached rounded islands into a docked workstation layout with a 42 px command titlebar (`Ctrl+K` trigger and live CPU/RAM/drive readout), flush left navigation rail with `morphicons` spring collapse/expand, and bottom telemetry strip.
+- Replaced editorial serifs and pure black surfaces with `Space Grotesk`, `Manrope`, and `JetBrains Mono` typography across Silicon Rig Dark (`#101318`, `#E06D3B` copper accent) and Cyanotype Vellum Light (`#EEF2F6`, `#1D5FD6` cobalt accent) with atomic 0 ms theme switching.
+- Added interactive volume segmentation (`UsageMeter` with 48-cell ASCII density strip), WebGL2 Bayer `DitherField`, active-scan `GlyphMatrix`, SVG `NoiseTexture`, hatched CAD `StorageTreemap` highlighting regenerable developer caches, stepped hardware oscilloscope waveforms (`TelemetryAreaChart`), `CircularGauge` dials, smoked-quartz 3D `SectorPlatterRig`, and a 1.4 s `HoldToConfirm` gate before bypassing the Windows Recycle Bin.
+
 ## [1.0.0]
 
 Initial public release of RustyDisk.

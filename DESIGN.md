@@ -1,44 +1,76 @@
-# RustyDisk design specification (v1.0.0)
+# RustyDisk Design System — Silicon Metrology & Cyanotype Rig
 
-This document records the active v1.0.0 visual system before future redesign iterations.
+This document defines RustyDisk's original interface architecture, replacing earlier prototype layouts with a cohesive desktop hardware-instrument identity.
 
-## Visual direction
+## 1. Visual Theme & Atmosphere
 
-RustyDisk v1.0.0 uses a monochrome light and dark system over a coordinate graph grid:
+RustyDisk treats storage analysis like precision hardware metrology rather than a generic consumer SaaS dashboard. Panels sit edge-to-edge along hairline borders with CAD registration corner ticks (`+`), crisp tabular numerals, vector hatching for regenerable cache sectors, and Bayer-dithered elevation textures.
 
-- Dark mode sets a black canvas (`rgb(0 0 0)`) with neutral surface layers (`#0A0A0A`, `#121212`, `#1C1C1C`) and stark white primary controls (`#FAFAFA` with `#09090B` ink).
-- Light mode uses warm paper (`rgb(248 247 243)`, `#F8F7F3`) with white paper cards (`#FFFEFC`) and charcoal ink (`#181818`, `#09090B` controls).
-- A single telemetry blue (`#38BDF8` in dark mode, `#0284C7` in light mode) marks active series traces and treemap selections. Destructive confirmation states use `#EF4444` (dark) and `#B72E31` (light).
+- Density: Balanced Workstation (`7 / 10`) — fast scanning with explicit separation between interactive bays, data schedules, and destructive safety gates.
+- Surface Modes:
+  - **Silicon Rig (Dark default)**: Anodized carbon steel (`#101318`) canvas with deep instrument bays (`#0B0D11`), matte panels (`#141820`), `#232A35` 1px hairlines, and **Oxidized Rust Copper (`#E06D3B`)** as the sole primary accent. Pure black (`#000000`) is never used.
+  - **Cyanotype Vellum (Light mode)**: Cool drafting vellum (`#EEF2F6`) paired with archival white sheets (`#FFFFFF`), `#CBD5E1` structural borders, slate ink (`#0F172A`), and **Blueprint Cobalt (`#1D5FD6`)** as the primary accent.
 
-## Color tokens
+## 2. Color Tokens & Roles
 
-| Token | Dark (`html.dark`) | Light (`html[data-mode="light"]`) | Role |
-| --- | --- | --- | --- |
-| `--background` | `0 0 0` | `248 247 243` | Root desktop canvas with coordinate grid |
-| `--background-subtle` | `10 10 10` | `241 239 234` | Secondary header and status surfaces |
-| `--card` | `18 18 18` | `255 254 252` | Primary containers and hairline grid cells |
-| `--surface` | `28 28 28` | `238 238 234` | Hover fills and control wells |
-| `--border` | `42 42 42` | `214 214 214` | 1px dividers and outlines |
-| `--foreground` | `245 245 245` | `24 24 24` | Primary labels and values |
-| `--muted` | `161 161 161` | `96 96 96` | Secondary paths and units |
-| `--primary` | `250 250 250` | `9 9 11` | Active navigation pill and primary buttons |
-| `--primary-foreground` | `9 9 11` | `255 255 255` | Text inside primary buttons |
-| `--destructive` | `239 68 68` | `183 46 49` | Permanent deletion and destructive confirms |
+### Dark Mode — Silicon Rig (`html.dark`)
 
-## Typography
+| Token | RGB / Hex | Role |
+| --- | --- | --- |
+| `--background` | `#101318` | Main workbench canvas |
+| `--background-subtle` | `#0B0D11` | Titlebar, docked rail, and inspector bays |
+| `--card` | `#141820` | Primary telemetry panels and data grids |
+| `--surface` | `#1B212C` | Interactive controls, hover wells, inputs |
+| `--border` | `#232A35` | 1px architectural hairline rules |
+| `--foreground` | `#EBF0F7` | Primary headlines, tables, and values |
+| `--muted` | `#8694A8` | Secondary paths, units, metadata |
+| `--primary` | `#E06D3B` | Oxidized Rust Copper CTA, laser rail bar, active sector |
+| `--primary-foreground` | `#090B0E` | High-contrast ink on primary copper actions |
+| `--telemetry` | `#4EA8DE` | Hardware CPU/VRAM/Network oscilloscope series |
+| `--safe` | `#2EB872` | Safe-to-regenerate build artifacts and guards |
+| `--destructive` | `#E5484D` | Destructive bypass triggers and warnings |
 
-- Editorial display titles: `Newsreader Variable` (`letter-spacing: -0.025em`)
-- Application UI text: `Manrope Variable` and `Inter Variable`
-- Paths, file counts, byte totals, and timestamps: `IBM Plex Mono` (`font-variant-numeric: tabular-nums`)
+### Light Mode — Cyanotype Vellum (`html[data-mode="light"]`)
 
-## Glass surface mechanics and 3D budget
+| Token | RGB / Hex | Role |
+| --- | --- | --- |
+| `--background` | `#EEF2F6` | Cool drafting paper canvas |
+| `--background-subtle` | `#E3E9F1` | Recessed header and status trays |
+| `--card` | `#FFFFFF` | Ledger sheets and grids |
+| `--surface` | `#F4F7FA` | Inputs and subtle hover fills |
+| `--border` | `#CBD5E1` | Hairline schedule rules |
+| `--foreground` | `#0F172A` | Deep blueprint slate ink |
+| `--muted` | `#475569` | Secondary paths and labels |
+| `--primary` | `#1D5FD6` | Blueprint Cobalt CTA and active laser rail |
+| `--primary-foreground` | `#FFFFFF` | Crisp white ink on cobalt actions |
+| `--telemetry` | `#0284C7` | Secondary hardware sensor trace |
+| `--safe` | `#0F766E` | Verified safe regenerable classifications |
+| `--destructive` | `#C8372D` | Permanent deletion guardrails |
 
-- Cursor-reactive specular lighting (`src/components/shell/glass-lighting.tsx`) projects pointer coordinates (`--glass-x`, `--glass-y`, `--glass-intensity`) using a batched `requestAnimationFrame` loop. It checks `CSS.registerProperty` support, `(any-hover: hover)`, `(prefers-reduced-motion: reduce)`, and `(prefers-reduced-transparency: reduce)`.
-- `backdrop-filter: blur(14px)` is limited to detached navigation, dialog windows, and popovers. Modal dialogs use near-opaque backgrounds (`rgb(var(--card) / 0.96)`) so underlying text does not bleed through.
-- Overview hosts one lazy-loaded `@react-three/fiber` `<Canvas dpr={[1, 2]}>` displaying an interactive `<MeshTransmissionMaterial>` optical disk platter with procedural studio `Lightformer` lighting, pausing when `document.hidden` is true and falling back to `/rustydisk-logo.svg` when WebGL or motion is restricted.
+## 3. Typography Rules
 
-## Desktop chrome and motion
+- Headings & Panel Titles: `Space Grotesk Variable` (`letter-spacing: -0.025em`, weights `500` to `600`). Serifs are omitted across software instrumentation.
+- Interface Body & Explanations: `Manrope Variable` (`13.5px` base, `1.5` line-height, sentence case).
+- Metrics, Paths, File IDs & Timestamps: `JetBrains Mono Variable` (`font-variant-numeric: tabular-nums`).
 
-- Frameless `36px` drag titlebar paired with native Windows Minimize, Maximize, and Close controls.
-- Detached left navigation rail (`258px` expanded, `72px` collapsed) containing search (`Ctrl+K`), grouped workspace tabs, `Light / Dark / System` segmented mode selector, and bottom drive analyze button.
-- Viewport scrolling uses `Lenis` (`duration: 1.05`) on the main scroll pane while leaving nested virtualized lists and dialogs native via `data-lenis-prevent`.
+## 4. Signature Generative, Shader & Data Visualization Components
+
+- **WebGL2 Bayer Dither Topography (`src/components/fx/dither-field.tsx`)**: Single shared WebGL2 context (`@magicui/dither` architecture) rendering interactive Bayer-dithered `'contour'` waves tuned to the active theme, with CSS dot fallback and `prefers-reduced-motion` static bypass.
+- **CAD Sector Platter (`src/components/three/liquid-aperture-canvas.tsx`)**: One scoped `@react-three/fiber` `<Canvas dpr={[1, 2]}>` displaying concentric frosted glass (`MeshTransmissionMaterial`) and brushed copper/cobalt partition platters with SVG fallback.
+- **Shift-Glyph Activity Strip (`src/components/fx/glyph-matrix.tsx`)**: Canvas2D character grid (`@magicui/glyph-matrix`) gently pulsing only when drive scans run.
+- **Interactive Multi-Segment `UsageMeter` (`src/components/charts/usage-meter.tsx`)**: `@uiarc/usage-meter`-inspired category bar with diagonal SVG over-allocation hatching and keyboard-navigable legend spotlighting, paired with a compact 100-cell ASCII density legend.
+- **Hatched CAD `StorageTreemap` (`src/components/charts/storage-treemap.tsx`)**: Diagonal vector hatching marks regenerable cache directories (`target/`, `node_modules/`, `Shaders`, temp caches) with crisp crosshair coordinates on hover.
+- **Stepped Oscilloscope Scope & Radial Core Gauges (`telemetry-sparkline.tsx`, `circular-gauge.tsx`)**: Step-hold (`stepAfter`) waveforms + Unicode Braille activity summary + animated SVG circular gauges for System Monitor.
+- **Asymmetric Safety Hold (`src/components/ui/hold-to-confirm.tsx`)**: Optional `HoldToConfirm` 1.4s safety fill gate when permanent Recycle Bin bypass is armed inside `ConfirmPruneModal`.
+
+## 5. Desktop Shell & Motion Rules
+
+- Full-bleed **Docked Instrument Workbench** (`42px` drag titlebar with inline centered `Ctrl+K` trigger and live CPU/RAM mini readout + flush left navigation rail with `2px` vertical copper/cobalt laser bar).
+- Tight industrial corners (`4px` to `8px` radius, hairline `1px` borders, `svg` `+` registration ticks at major hero corners).
+- One JS motion runtime (`GSAP` + `CSS` `cubic-bezier(0.23, 1, 0.32, 1)` + `Lenis` scroll smoothing). Keyboard command palette (`Ctrl+K`) and navigation switches stay instant (`0ms` entrance lag).
+
+## 6. Anti-Patterns (Banned)
+
+- Zero pure black (`#000000`), zero purple-cyan neon gradients, zero glowing floating blobs.
+- Zero `Inter` or dashboard serif headers.
+- Zero emojis, zero fake telemetry, zero decorative glass blurs over scrolling data tables.

@@ -3,7 +3,6 @@ import Lenis from 'lenis';
 import { X } from 'lucide-react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
-import { GlassLighting } from './components/shell/glass-lighting';
 import { AppSidebar } from './components/layout/app-sidebar';
 import { CommandPalette } from './components/layout/command-palette';
 import { ConfirmPruneModal } from './components/layout/confirm-prune-modal';
@@ -69,7 +68,7 @@ export function App() {
       lenis = new Lenis({
         wrapper,
         content,
-        duration: 1.05,
+        duration: 0.95,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         prevent: (node) =>
           Boolean(node.closest('[data-lenis-prevent], [role="dialog"], [role="listbox"]')),
@@ -165,22 +164,21 @@ export function App() {
   }
 
   return (
-    <TooltipProvider delayDuration={160}>
-      <div className="relative flex h-screen w-screen flex-col overflow-hidden text-foreground">
-        <GlassLighting />
+    <TooltipProvider delayDuration={140}>
+      <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground">
         <WindowTitlebar onOpenMobileNav={() => setMobileNavOpen(true)} />
 
-        <div className="flex min-h-0 flex-1 gap-2 overflow-hidden">
+        <div className="flex min-h-0 flex-1 overflow-hidden">
           <AppSidebar mobileOpen={mobileNavOpen} onCloseMobile={() => setMobileNavOpen(false)} />
 
           <main
             ref={scrollWrapperRef}
-            className="min-w-0 flex-1 overflow-y-auto px-4 pt-3 md:px-7 md:pt-4"
+            className="cad-blueprint-grid min-w-0 flex-1 overflow-y-auto px-4 py-4 md:px-7 md:py-5"
           >
-            <div ref={scrollContentRef} className="mx-auto max-w-[1380px] pb-8">
+            <div ref={scrollContentRef} className="mx-auto max-w-[1400px] pb-8">
               {statusBanner ? (
-                <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs text-foreground shadow-xs">
-                  <span className="truncate">{statusBanner}</span>
+                <div className="rig-panel mb-4 flex items-center justify-between gap-2 border-l-2 border-l-primary px-4 py-2.5 text-xs text-foreground">
+                  <span className="font-mono-num truncate">{statusBanner}</span>
                   <Button
                     type="button"
                     variant="ghost"

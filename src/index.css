@@ -1,12 +1,13 @@
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
 @import '@fontsource-variable/manrope';
-@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/jetbrains-mono';
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 @import 'tailwindcss';
 
 @theme inline {
   --color-background: rgb(var(--background));
+  --color-background-subtle: rgb(var(--background-subtle));
   --color-foreground: rgb(var(--foreground));
   --color-card: rgb(var(--card));
   --color-card-foreground: rgb(var(--foreground));
@@ -24,19 +25,20 @@
   --color-destructive-foreground: rgb(var(--destructive-foreground));
   --color-border: rgb(var(--border));
   --color-input: rgb(var(--border));
-  --color-ring: rgb(var(--ring));
+  --color-ring: rgb(var(--primary));
   --color-telemetry: rgb(var(--telemetry));
+  --color-safe: rgb(var(--safe));
+  --color-warning: rgb(var(--warning));
 
-  --font-sans: 'Manrope Variable', 'Inter Variable', system-ui, -apple-system, sans-serif;
-  --font-display: 'Manrope Variable', 'Inter Variable', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Newsreader Variable', Georgia, serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: 'Space Grotesk Variable', 'Manrope Variable', system-ui, sans-serif;
+  --font-sans: 'Manrope Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius-md);
-  --radius-lg: var(--radius-lg);
-  --radius-xl: var(--radius-xl);
-  --radius-2xl: var(--radius-2xl);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
 }
 
 @layer base {
@@ -54,130 +56,48 @@
   }
 }
 
-/* ── Utility-Inspired Obsidian & Warm Archival Paper Palette ───────────────── */
+/* ── Silicon Metrology & Cyanotype Vellum Color System ─────────────────────── */
 
 :root,
 html[data-mode='light'] {
-  --background: 248 247 243;
-  --background-subtle: 241 239 234;
-  --foreground: 24 24 24;
-  --foreground-subtle: 82 82 82;
-
-  --card: 255 254 252;
-  --card-hover: 245 244 240;
-
-  --surface: 238 238 234;
-  --surface-hover: 228 230 229;
-
-  --border: 214 214 214;
-  --border-strong: 120 120 120;
-
-  --muted: 96 96 96;
-  --muted-hover: 64 64 64;
-
-  --primary: 9 9 11;
-  --primary-hover: 39 39 42;
+  --background: 238 242 246;
+  --background-subtle: 227 233 241;
+  --card: 255 255 255;
+  --surface: 244 247 250;
+  --border: 203 213 225;
+  --foreground: 15 23 42;
+  --muted: 71 85 105;
+  --primary: 29 95 214;
   --primary-foreground: 255 255 255;
-
-  --destructive: 183 46 49;
+  --destructive: 200 55 45;
   --destructive-foreground: 255 255 255;
-
-  --ring: 9 9 11;
   --telemetry: 2 132 199;
-  --safe: 22 163 74;
+  --safe: 15 118 110;
   --warning: 217 119 6;
-
-  --radius: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
-  --radius-3xl: 24px;
-  --radius-shell: 26px;
-
-  --elev-1: 0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 3px -1px rgba(0, 0, 0, 0.04);
-  --elev-2: 0 8px 20px -8px rgba(0, 0, 0, 0.1), 0 2px 6px -2px rgba(0, 0, 0, 0.05);
-  --elev-3: 0 18px 40px -16px rgba(0, 0, 0, 0.18), 0 6px 14px -6px rgba(0, 0, 0, 0.08);
-
-  --ease-out-premium: cubic-bezier(0.22, 1, 0.36, 1);
-
-  --grid-minor: 0.055;
-  --grid-major: 0.1;
-
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(23, 19, 12, 0.05);
-  --glass-light: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.12) 41%, transparent 58%, rgba(53, 45, 25, 0.04) 100%);
-  --glass-shadow: 0 16px 40px -22px rgba(34, 27, 19, 0.25), 0 3px 10px -6px rgba(34, 27, 19, 0.14);
-  --glass-fill: rgb(var(--card) / 0.78);
-  --glass-edge: 0.16;
-  --glass-beam: 255 255 255;
-  --glass-beam-strength: 0.45;
-  --glass-atmosphere: rgb(209 198 178 / 0.22);
-
+  --hatch-tint: rgba(15, 23, 42, 0.08);
+  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: light;
 }
 
 .dark,
 html[data-mode='dark'] {
-  --background: 0 0 0;
-  --background-subtle: 10 10 10;
-  --foreground: 245 245 245;
-  --foreground-subtle: 196 196 196;
-
-  --card: 18 18 18;
-  --card-hover: 26 26 26;
-
-  --surface: 28 28 28;
-  --surface-hover: 36 36 36;
-
-  --border: 42 42 42;
-  --border-strong: 82 82 82;
-
-  --muted: 161 161 161;
-  --muted-hover: 212 212 212;
-
-  --primary: 250 250 250;
-  --primary-hover: 212 212 216;
-  --primary-foreground: 9 9 11;
-
-  --destructive: 239 68 68;
+  --background: 16 19 24;
+  --background-subtle: 11 13 17;
+  --card: 20 24 32;
+  --surface: 27 33 44;
+  --border: 35 42 53;
+  --foreground: 235 240 247;
+  --muted: 134 148 168;
+  --primary: 224 109 59;
+  --primary-foreground: 9 11 14;
+  --destructive: 229 72 77;
   --destructive-foreground: 255 255 255;
-
-  --ring: 250 250 250;
-  --telemetry: 56 189 248;
-  --safe: 52 211 153;
-  --warning: 251 191 36;
-
-  --elev-1: 0 1px 2px 0 rgba(0, 0, 0, 0.35), 0 1px 3px -1px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 0 rgb(255 255 255 / 0.04);
-  --elev-2: 0 10px 24px -10px rgba(0, 0, 0, 0.45), 0 4px 10px -4px rgba(0, 0, 0, 0.3),
-    0 0 0 1px rgb(255 255 255 / 0.08);
-  --elev-3: 0 22px 48px -18px rgba(0, 0, 0, 0.55), 0 8px 18px -8px rgba(0, 0, 0, 0.35),
-    0 0 0 1px rgb(255 255 255 / 0.08);
-
-  --grid-minor: 0.036;
-  --grid-major: 0.075;
-
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-  --glass-light: linear-gradient(132deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.025) 40%, transparent 59%, rgba(255, 255, 255, 0.04) 100%);
-  --glass-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.92), 0 4px 14px -8px rgba(0, 0, 0, 0.72);
-  --glass-fill: rgb(13 13 13 / 0.84);
-  --glass-edge: 0.18;
-  --glass-beam-strength: 0.24;
-  --glass-atmosphere: rgb(255 255 255 / 0.055);
-
+  --telemetry: 78 168 222;
+  --safe: 46 184 114;
+  --warning: 245 158 11;
+  --hatch-tint: rgba(235, 240, 247, 0.09);
+  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: dark;
-}
-
-@property --glass-reactive {
-  syntax: '<integer>';
-  inherits: false;
-  initial-value: 0;
-}
-
-@property --glass-intensity {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
 }
 
 * {
@@ -195,13 +115,6 @@ body {
   isolation: isolate;
   overflow: hidden;
   background-color: rgb(var(--background));
-  background-image:
-    linear-gradient(to right, rgb(var(--foreground) / var(--grid-major)) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(var(--foreground) / var(--grid-major)) 1px, transparent 1px),
-    linear-gradient(to right, rgb(var(--foreground) / var(--grid-minor)) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(var(--foreground) / var(--grid-minor)) 1px, transparent 1px);
-  background-size: 5rem 5rem, 5rem 5rem, 1.25rem 1.25rem, 1.25rem 1.25rem;
-  background-position: center top;
   color: rgb(var(--foreground));
   font-family: var(--font-sans);
   font-size: 13.5px;
@@ -210,8 +123,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-.font-editorial {
-  font-family: var(--font-serif);
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display);
   letter-spacing: -0.025em;
 }
 
@@ -220,139 +135,61 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.glass-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse 52rem 40rem at var(--glass-x, 55%) var(--glass-y, 24%),
-      rgb(var(--glass-beam) / calc(var(--glass-intensity) * var(--glass-beam-strength) * 0.5)),
-      transparent 70%
-    ),
-    radial-gradient(ellipse 52rem 38rem at 86% 0%, var(--glass-atmosphere), transparent 76%),
-    radial-gradient(ellipse 40rem 32rem at 0% 100%, var(--glass-atmosphere), transparent 72%);
+/* Precision Workbench Structural Surfaces */
+
+.rig-panel {
+  border-radius: var(--radius-lg);
+  border: 1px solid rgb(var(--border));
+  background-color: rgb(var(--card));
 }
 
-/* ── Desktop Chrome & Pointer-Reactive Liquid Glass ─────────────────────────── */
-
-.shell-island {
-  border-radius: var(--radius-shell);
-  border: 1px solid rgb(var(--foreground) / var(--glass-edge));
-  overflow: hidden;
-  --glass-reactive: 1;
-  --glass-reflection: radial-gradient(
-    ellipse 26rem 20rem at var(--glass-x, 50%) var(--glass-y, 25%),
-    rgb(var(--glass-beam) / calc(var(--glass-intensity) * var(--glass-beam-strength))),
-    transparent 74%
-  );
-  background-color: var(--glass-fill);
-  background-image:
-    var(--glass-reflection),
-    var(--glass-light),
-    radial-gradient(ellipse at 92% 108%, var(--glass-atmosphere), transparent 68%);
-  box-shadow: var(--glass-rim), var(--glass-shadow);
+.rig-well {
+  border-radius: var(--radius-md);
+  border: 1px solid rgb(var(--border));
+  background-color: rgb(var(--background-subtle));
 }
 
-.os-window {
-  border-radius: var(--radius-2xl);
-  border: 1px solid rgb(var(--foreground) / var(--glass-edge));
-  overflow: hidden;
-  --glass-reactive: 1;
-  --glass-reflection: radial-gradient(
-    ellipse 28rem 22rem at var(--glass-x, 50%) var(--glass-y, 30%),
-    rgb(var(--glass-beam) / calc(var(--glass-intensity) * var(--glass-beam-strength))),
-    transparent 74%
-  );
-  background-color: var(--glass-fill);
-  background-image: var(--glass-reflection), var(--glass-light);
-  box-shadow: var(--glass-rim), var(--glass-shadow);
-}
-
-[role='dialog'].os-window,
-[role='alertdialog'].os-window,
-[data-slot='dialog-content'].os-window,
-[data-slot='alert-dialog-content'].os-window {
-  --glass-fill: rgb(var(--card) / 0.96);
-  background-color: rgb(var(--card) / 0.96);
-}
-
-.glass-panel {
-  border-radius: var(--radius-2xl);
-  border: 1px solid rgb(var(--foreground) / var(--glass-edge));
-  --glass-reactive: 1;
-  --glass-reflection: radial-gradient(
-    ellipse 28rem 22rem at var(--glass-x, 50%) var(--glass-y, 30%),
-    rgb(var(--glass-beam) / calc(var(--glass-intensity) * var(--glass-beam-strength))),
-    transparent 74%
-  );
-  background-color: var(--glass-fill);
-  background-image: var(--glass-reflection), var(--glass-light);
-  box-shadow: var(--glass-rim), var(--glass-shadow);
-}
-
-.glass-popover {
-  border-radius: var(--radius-xl);
-  border: 1px solid rgb(var(--foreground) / var(--glass-edge));
-  --glass-reactive: 1;
-  background-color: rgb(var(--card) / 0.92);
-  box-shadow: var(--glass-rim), var(--elev-3);
-}
-
-/* Monochrome Optical Slab (Overview Hero Right Panel) */
-.reading-cover {
+.rig-hero {
   position: relative;
-  isolation: isolate;
   overflow: hidden;
-  border-radius: var(--radius-2xl);
-  color: #fafafa;
-  background-color: #09090b;
-  --glass-reactive: 1;
-  --glass-beam-strength: 0.34;
-  --glass-reflection: radial-gradient(
-    ellipse 26rem 20rem at var(--glass-x, 50%) var(--glass-y, 30%),
-    rgba(255, 255, 255, calc(var(--glass-intensity) * 0.24)),
-    transparent 72%
-  );
-  background-image:
-    var(--glass-reflection),
-    radial-gradient(circle at 75% 8%, rgba(255, 255, 255, 0.08), transparent 46%),
-    radial-gradient(ellipse at 92% 115%, rgba(82, 82, 91, 0.42), transparent 55%),
-    linear-gradient(130deg, #16161a 0%, #070709 62%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), var(--glass-shadow);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgb(var(--border));
+  background-color: rgb(var(--card));
 }
 
-@supports (backdrop-filter: blur(1px)) {
-  @media (prefers-reduced-transparency: no-preference) {
-    .shell-island,
-    .glass-popover,
-    .os-toolbar,
-    [role='dialog'].os-window {
-      backdrop-filter: blur(14px);
-    }
-  }
+.rig-modal {
+  border-radius: var(--radius-xl);
+  border: 1px solid rgb(var(--border));
+  background-color: rgb(var(--card));
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.55);
+}
+
+.cad-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 5px,
+    var(--hatch-tint) 5px,
+    var(--hatch-tint) 6px
+  );
+}
+
+.cad-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgb(var(--foreground) / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--foreground) / 0.035) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   button:enabled:active {
-    transform: scale(0.975);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  :root,
-  .dark,
-  html[data-mode='light'],
-  html[data-mode='dark'] {
-    --glass-fill: rgb(var(--card));
-    --glass-light: none;
-    --glass-atmosphere: transparent;
-  }
-  .glass-backdrop {
-    display: none;
+    transform: scale(0.985);
   }
 }
 
@@ -367,7 +204,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  border-radius: 9999px;
+  border-radius: 3px;
   background: rgb(var(--foreground) / 0.16);
 }
 

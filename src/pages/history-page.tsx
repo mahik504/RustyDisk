@@ -17,10 +17,10 @@ export function HistoryPage() {
 
   return (
     <div className="space-y-5 pb-8">
-      <Card className="glass-panel border-border py-5">
+      <Card className="rig-panel border-border py-5">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
           <div>
-            <CardTitle className="font-editorial text-2xl font-normal tracking-tight">
+            <CardTitle className="font-display text-2xl font-semibold tracking-tight">
               Storage Growth & Operation Audit Log
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
@@ -46,10 +46,10 @@ export function HistoryPage() {
       </Card>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Card className="glass-panel border-border py-5">
+        <Card className="rig-panel border-border py-5">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <TrendingDown className="h-4 w-4 text-muted-foreground" />
+              <TrendingDown className="h-4 w-4 text-primary" />
               <span>Volume Snapshots ({history.snapshots.length})</span>
             </CardTitle>
           </CardHeader>
@@ -87,10 +87,10 @@ export function HistoryPage() {
           </CardContent>
         </Card>
 
-        <Card className="glass-panel border-border py-5">
+        <Card className="rig-panel border-border py-5">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <History className="h-4 w-4 text-muted-foreground" />
+              <History className="h-4 w-4 text-primary" />
               <span>Cleanup Audit Records ({history.operations.length})</span>
             </CardTitle>
           </CardHeader>

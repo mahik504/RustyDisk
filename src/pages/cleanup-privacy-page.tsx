@@ -53,10 +53,10 @@ export function CleanupPrivacyPage() {
 
   return (
     <div className="space-y-5 pb-8">
-      <Card className="glass-panel border-border py-5">
+      <Card className="rig-panel border-border py-5">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 pb-3">
           <div>
-            <CardTitle className="font-editorial text-2xl font-normal tracking-tight">
+            <CardTitle className="font-display text-2xl font-semibold tracking-tight">
               Deep Cleanup & Browser Hygiene
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
@@ -115,7 +115,7 @@ export function CleanupPrivacyPage() {
         </Button>
       </div>
 
-      <Card className="os-window overflow-hidden border-border py-0">
+      <Card className="rig-panel overflow-hidden border-border py-0">
         {filtered.length === 0 ? (
           <div className="py-12 text-center text-xs text-muted-foreground">
             <Sparkles className="mx-auto mb-2 h-5 w-5 text-muted-foreground" />

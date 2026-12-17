@@ -152,9 +152,16 @@ function applyThemeToDocument(mode: ThemeMode): ResolvedMode {
   const resolved = resolveThemeMode(mode);
   if (typeof document !== 'undefined') {
     const html = document.documentElement;
+    html.classList.add('theme-switching');
     html.classList.toggle('dark', resolved === 'dark');
     html.setAttribute('data-mode', resolved);
     html.setAttribute('data-theme', resolved === 'dark' ? 'obsidian' : 'paper');
+    void html.offsetHeight;
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => html.classList.remove('theme-switching'));
+    } else {
+      html.classList.remove('theme-switching');
+    }
   }
   return resolved;
 }

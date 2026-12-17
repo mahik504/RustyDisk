@@ -19,28 +19,32 @@ const APPEARANCES: Array<{
   id: ThemeMode;
   title: string;
   desc: string;
-  swatch: string;
+  bgSwatch: string;
+  accentSwatch: string;
   icon: typeof Sun;
 }> = [
   {
     id: 'dark',
-    title: 'Obsidian Dark',
-    desc: 'Pitch obsidian grid canvas paired with stark monochrome pills and pointer-reactive glass rims.',
-    swatch: '#000000',
+    title: 'Silicon Rig (Dark)',
+    desc: 'Anodized slate steel canvas (#101318) with Oxidized Rust Copper primary markers and high-contrast tabular numerals.',
+    bgSwatch: '#101318',
+    accentSwatch: '#E06D3B',
     icon: Moon,
   },
   {
     id: 'light',
-    title: 'Archival Paper (Light)',
-    desc: 'Warm paper studio surface (#F8F7F3) with deep charcoal ink and high-legibility borders.',
-    swatch: '#f8f7f3',
+    title: 'Cyanotype Vellum (Light)',
+    desc: 'Drafting paper canvas (#EEF2F6) with crisp ledger surfaces and Blueprint Cobalt accents.',
+    bgSwatch: '#EEF2F6',
+    accentSwatch: '#1D5FD6',
     icon: Sun,
   },
   {
     id: 'system',
     title: 'System Preference',
     desc: 'Automatically follows your Windows OS light or dark mode setting.',
-    swatch: '#52525b',
+    bgSwatch: '#475569',
+    accentSwatch: '#4EA8DE',
     icon: Monitor,
   },
 ];
@@ -60,17 +64,17 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-5 pb-8">
-      <Card className="glass-panel border-border py-5">
+      <Card className="rig-panel border-border py-5">
         <CardHeader className="pb-3">
-          <CardTitle className="font-editorial text-2xl font-normal tracking-tight">
-            Appearance & Glass Engine
+          <CardTitle className="font-display text-2xl font-semibold tracking-tight">
+            Appearance & Metrology Theme
           </CardTitle>
           <CardDescription className="text-xs text-muted-foreground">
-            Monochrome Obsidian Dark and Warm Archival Paper surfaces engineered for native readability.
+            Switch between Silicon Rig (Dark) and Cyanotype Vellum (Light) workbench skins.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="os-window grid grid-cols-1 gap-px bg-border md:grid-cols-3">
+          <div className="rig-well grid grid-cols-1 gap-px overflow-hidden bg-border md:grid-cols-3">
             {APPEARANCES.map((mode) => {
               const Icon = mode.icon;
               const active = themeMode === mode.id;
@@ -80,19 +84,27 @@ export function SettingsPage() {
                   type="button"
                   onClick={() => setThemeMode(mode.id)}
                   className={cn(
-                    'flex flex-col justify-between gap-3 bg-card p-4 text-left transition-colors',
-                    active ? 'bg-secondary/90' : 'hover:bg-secondary/50',
+                    'flex flex-col justify-between gap-3 border-t-2 bg-card p-4 text-left transition-colors',
+                    active
+                      ? 'border-t-primary bg-secondary/80'
+                      : 'border-t-transparent hover:bg-secondary/45',
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                      <Icon className="h-4 w-4 text-muted-foreground" />
+                      <Icon className={cn('h-4 w-4', active ? 'text-primary' : 'text-muted-foreground')} />
                       <span>{mode.title}</span>
                     </span>
-                    <span
-                      style={{ backgroundColor: mode.swatch }}
-                      className="h-4 w-4 rounded-full border border-border shadow-xs"
-                    />
+                    <span className="flex items-center -space-x-1">
+                      <span
+                        style={{ backgroundColor: mode.bgSwatch }}
+                        className="h-4 w-4 rounded-full border border-border"
+                      />
+                      <span
+                        style={{ backgroundColor: mode.accentSwatch }}
+                        className="h-4 w-4 rounded-full border border-border"
+                      />
+                    </span>
                   </div>
                   <p className="text-xs leading-relaxed text-muted-foreground">{mode.desc}</p>
                 </button>
@@ -102,17 +114,19 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
-      <Card className="glass-panel border-border py-5">
+      <Card className="rig-panel border-border py-5">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
           <div>
-            <CardTitle className="text-sm font-semibold">Scan Path Exclusions</CardTitle>
+            <CardTitle className="font-display text-sm font-semibold">
+              Scan Path Exclusions
+            </CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
               Paths ignored by Explorer and Duplicate scans. Critical system directories remain
               enforced read-only by Rust path policy.
             </CardDescription>
           </div>
           <Badge variant="outline">
-            <ShieldCheck className="h-3 w-3" />
+            <ShieldCheck className="h-3 w-3 text-primary" />
             <span>Protected Core Active</span>
           </Badge>
         </CardHeader>
@@ -129,7 +143,7 @@ export function SettingsPage() {
               value={newRule}
               onChange={(e) => setNewRule(e.target.value)}
               placeholder="e.g. C:\Windows\WinSxS or node_modules"
-              className="rounded-xl"
+              className="rounded-md"
             />
             <Button type="submit" variant="default">
               <Plus className="h-3.5 w-3.5" />
@@ -141,7 +155,7 @@ export function SettingsPage() {
             {exclusions.map((rule) => (
               <span
                 key={rule}
-                className="font-mono-num inline-flex items-center gap-2 rounded-lg border border-border bg-background/70 px-3 py-1 text-xs text-foreground"
+                className="font-mono-num rig-well inline-flex items-center gap-2 px-3 py-1 text-xs text-foreground"
               >
                 <span>{rule}</span>
                 <button
@@ -158,10 +172,10 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
-      <Card className="glass-panel border-border py-5">
+      <Card className="rig-panel border-border py-5">
         <CardContent className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-semibold text-foreground">
+            <h2 className="font-display text-sm font-semibold text-foreground">
               Telemetry Polling & Diagnostics
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -173,10 +187,10 @@ export function SettingsPage() {
               value={String(telemetryIntervalMs)}
               onValueChange={(value) => setTelemetryIntervalMs(Number(value))}
             >
-              <SelectTrigger className="font-mono-num h-9 w-[195px] rounded-xl text-xs">
+              <SelectTrigger className="font-mono-num h-9 w-[195px] rounded-md text-xs">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="glass-popover">
+              <SelectContent>
                 <SelectItem value="1000" className="font-mono-num text-xs">
                   1,000 ms (Responsive)
                 </SelectItem>

@@ -24,10 +24,10 @@ export function GamingHubPage() {
 
   return (
     <div className="space-y-5 pb-8">
-      <Card className="glass-panel border-border py-5">
+      <Card className="rig-panel border-border py-5">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 pb-3">
           <div>
-            <CardTitle className="font-editorial text-2xl font-normal tracking-tight">
+            <CardTitle className="font-display text-2xl font-semibold tracking-tight">
               Gaming Storage Hub
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
@@ -54,7 +54,7 @@ export function GamingHubPage() {
             }))}
           />
 
-          <div className="os-window grid grid-cols-1 gap-px bg-border sm:grid-cols-2">
+          <div className="rig-well grid grid-cols-1 gap-px overflow-hidden bg-border sm:grid-cols-2">
             <div className="bg-card p-4">
               <div className="text-xs text-muted-foreground">Store Installs & Leftovers</div>
               <div className="font-mono-num mt-1 text-2xl font-semibold text-foreground">
@@ -100,10 +100,10 @@ export function GamingHubPage() {
       </Card>
 
       {(gamingHub?.shaderCaches ?? []).length > 0 ? (
-        <Card className="glass-panel border-border py-5">
+        <Card className="rig-panel border-border py-5">
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <Zap className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="font-display flex items-center gap-2 text-sm font-semibold">
+              <Zap className="h-4 w-4 text-primary" />
               <span>Detected Shader Pipeline Caches</span>
             </CardTitle>
           </CardHeader>
@@ -142,7 +142,7 @@ export function GamingHubPage() {
         </Card>
       ) : null}
 
-      <Card className="os-window overflow-hidden border-border py-0">
+      <Card className="rig-panel overflow-hidden border-border py-0">
         <div className="divide-y divide-border">
           {(gamingHub?.installs ?? []).map((game) => (
             <div

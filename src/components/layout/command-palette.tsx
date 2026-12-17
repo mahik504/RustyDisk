@@ -36,7 +36,7 @@ export function CommandPalette() {
       onOpenChange={setCommandPaletteOpen}
       title="RustyDisk Command Palette"
       description="Jump to any storage inspector, cleanup workflow, or system action."
-      className="os-window max-w-xl"
+      className="rig-modal max-w-xl"
     >
       <CommandInput placeholder="Jump to workspace, run NTFS scan, toggle theme..." />
       <CommandList className="max-h-[360px]">
@@ -52,7 +52,7 @@ export function CommandPalette() {
               })
             }
           >
-            <Search className="h-4 w-4 text-muted-foreground" />
+            <Search className="h-4 w-4 text-primary" />
             <span>Analyze Drive ({selectedRoot})</span>
             <CommandShortcut>Scan</CommandShortcut>
           </CommandItem>
@@ -81,14 +81,14 @@ export function CommandPalette() {
             <span>Rescan AI Models & Guarded Agents</span>
           </CommandItem>
           <CommandItem
-            value="Toggle Obsidian Dark and Archival Light Theme"
+            value="Toggle Silicon Rig Dark and Cyanotype Vellum Light Theme"
             onSelect={() =>
               closeAnd(() => setThemeMode(resolvedMode === 'dark' ? 'light' : 'dark'))
             }
           >
             <SunMoon className="h-4 w-4 text-muted-foreground" />
             <span>
-              Switch to {resolvedMode === 'dark' ? 'Light Archival Paper' : 'Obsidian Dark'} Mode
+              Switch to {resolvedMode === 'dark' ? 'Cyanotype Vellum Light' : 'Silicon Rig Dark'} Mode
             </span>
           </CommandItem>
         </CommandGroup>

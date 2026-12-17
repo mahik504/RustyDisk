@@ -48,10 +48,10 @@ export function DuplicatesPage() {
 
   return (
     <div className="space-y-5 pb-8">
-      <Card className="glass-panel border-border py-5">
+      <Card className="rig-panel border-border py-5">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 pb-3">
           <div>
-            <CardTitle className="font-editorial text-2xl font-normal tracking-tight">
+            <CardTitle className="font-display text-2xl font-semibold tracking-tight">
               3-Stage BLAKE3 Duplicate Hunter
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
@@ -76,10 +76,10 @@ export function DuplicatesPage() {
           </Button>
 
           <Select value={String(minBytes)} onValueChange={(v) => setMinBytes(Number(v))}>
-            <SelectTrigger className="font-mono-num h-9 w-[140px] rounded-xl text-xs">
+            <SelectTrigger className="font-mono-num h-9 w-[140px] rounded-md text-xs">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="glass-popover">
+            <SelectContent>
               <SelectItem value="1024" className="font-mono-num text-xs">
                 Min: 1 KB
               </SelectItem>
@@ -96,10 +96,10 @@ export function DuplicatesPage() {
           </Select>
 
           <Select value={rule} onValueChange={(v) => setRule(v as KeeperRule)}>
-            <SelectTrigger className="h-9 w-[195px] rounded-xl text-xs">
+            <SelectTrigger className="h-9 w-[195px] rounded-md text-xs">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="glass-popover">
+            <SelectContent>
               <SelectItem value="oldest" className="text-xs">
                 Auto-Keep: Oldest Copy
               </SelectItem>
@@ -147,7 +147,7 @@ export function DuplicatesPage() {
 
       <div className="space-y-3">
         {(duplicates?.groups ?? []).map((group) => (
-          <Card key={group.hash} className="glass-panel border-border py-4">
+          <Card key={group.hash} className="rig-panel border-border py-4">
             <CardContent className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5 text-xs">
                 <div className="font-mono-num flex items-center gap-2">
@@ -225,7 +225,7 @@ export function DuplicatesPage() {
         ))}
 
         {!duplicates || duplicates.groups.length === 0 ? (
-          <Card className="glass-panel border-border py-12 text-center text-xs text-muted-foreground">
+          <Card className="rig-panel border-border py-12 text-center text-xs text-muted-foreground">
             {duplicates
               ? `Scanned ${formatNumber(duplicates.totalFilesScanned)} files — zero exact duplicates above threshold.`
               : 'Pick a workspace folder or drive and start the 3-stage BLAKE3 deduplication scan.'}

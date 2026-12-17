@@ -6,11 +6,51 @@ export interface SparkSeriesPoint {
   secondary?: number;
 }
 
+const BRAILLE_RAMP = [' ', '⡀', '⣀', '⣄', '⣤', '⣦', '⣶', '⣷', '⣿'];
+
+function toBrailleSpark(values: number[], maxValue: number): string {
+  const safeMax = Math.max(1, maxValue);
+  return values
+    .slice(-14)
+    .map((v) => {
+      const idx = Math.max(
+        1,
+        Math.min(BRAILLE_RAMP.length - 1, Math.round((Math.max(0, v) / safeMax) * 8)),
+      );
+      return BRAILLE_RAMP[idx] ?? '⡀';
+    })
+    .join('');
+}
+
+function buildSteppedPolyline(points: Array<{ x: number; y: number }>): {
+  linePath: string;
+  areaPath: (baselineY: number) => string;
+} {
+  if (points.length === 0) {
+    return { linePath: '', areaPath: () => '' };
+  }
+  const first = points[0];
+  if (!first) return { linePath: '', areaPath: () => '' };
+
+  let line = `M ${first.x.toFixed(1)},${first.y.toFixed(1)}`;
+  for (let i = 1; i < points.length; i += 1) {
+    const pt = points[i];
+    if (!pt) continue;
+    line += ` H ${pt.x.toFixed(1)} V ${pt.y.toFixed(1)}`;
+  }
+
+  return {
+    linePath: line,
+    areaPath: (baselineY: number) =>
+      `${line} V ${baselineY.toFixed(1)} H ${first.x.toFixed(1)} Z`,
+  };
+}
+
 export function TelemetryAreaChart({
   data,
   primaryLabel = 'CPU %',
   secondaryLabel = 'RAM %',
-  primaryColor = 'currentColor',
+  primaryColor = 'rgb(var(--primary))',
   secondaryColor = 'rgb(var(--telemetry))',
   maxValue = 100,
   height = 148,
@@ -30,27 +70,39 @@ export function TelemetryAreaChart({
     return (
       <div
         style={{ height }}
-        className="flex items-center justify-center rounded-xl border border-dashed border-border text-xs text-muted-foreground"
+        className="rig-well flex items-center justify-center border-dashed text-xs text-muted-foreground"
       >
-        Collecting live hardware telemetry samples...
+        Sampling oscilloscope buffer...
       </div>
     );
   }
 
+  const padX = 12;
+  const baselineY = height - 14;
   const mapY = (v: number) => {
     const clamped = Math.max(0, Math.min(maxValue, v));
-    return height - 16 - ((height - 28) * clamped) / Math.max(1, maxValue);
+    return baselineY - ((height - 26) * clamped) / Math.max(1, maxValue);
   };
 
-  const stepX = (width - 24) / Math.max(1, data.length - 1);
-  const primaryPts = data.map((d, i) => `${12 + i * stepX},${mapY(d.primary).toFixed(1)}`);
+  const stepX = (width - padX * 2) / Math.max(1, data.length - 1);
+  const primaryPts = data.map((d, i) => ({
+    x: padX + i * stepX,
+    y: mapY(d.primary),
+  }));
   const secondaryPts = data
-    .filter((d) => typeof d.secondary === 'number')
-    .map((d, i) => `${12 + i * stepX},${mapY(d.secondary ?? 0).toFixed(1)}`);
+    .map((d, i) =>
+      typeof d.secondary === 'number' ? { x: padX + i * stepX, y: mapY(d.secondary) } : null,
+    )
+    .filter((p): p is { x: number; y: number } => p !== null);
 
-  const areaPath = `M 12,${height - 16} L ${primaryPts.join(' L ')} L ${12 + (data.length - 1) * stepX},${height - 16} Z`;
-  const linePath = `M ${primaryPts.join(' L ')}`;
-  const secondPath = secondaryPts.length >= 2 ? `M ${secondaryPts.join(' L ')}` : null;
+  const primaryPaths = buildSteppedPolyline(primaryPts);
+  const secondaryPaths = buildSteppedPolyline(secondaryPts);
+  const lastPrimary = primaryPts[primaryPts.length - 1];
+  const lastPoint = data[data.length - 1];
+  const brailleStrip = toBrailleSpark(
+    data.map((d) => d.primary),
+    maxValue,
+  );
 
   return (
     <div className="space-y-2">
@@ -58,25 +110,33 @@ export function TelemetryAreaChart({
         <div className="flex min-w-0 items-center gap-3.5">
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
             <span
-              className="h-2 w-2 shrink-0 rounded-full"
+              className="h-2 w-2 shrink-0 rounded-[2px]"
               style={{ backgroundColor: primaryColor }}
             />
             <span>{primaryLabel}</span>
           </span>
-          {secondPath ? (
+          {secondaryPts.length >= 2 ? (
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <span
-                className="h-2 w-2 shrink-0 rounded-full"
+                className="h-2 w-2 shrink-0 rounded-[2px]"
                 style={{ backgroundColor: secondaryColor }}
               />
               <span>{secondaryLabel}</span>
             </span>
           ) : null}
+          <span
+            className="font-mono-num hidden tracking-tighter text-primary/80 sm:inline"
+            aria-hidden="true"
+            title="Live step waveform buffer"
+          >
+            {brailleStrip}
+          </span>
         </div>
+
         <span className="font-mono-num shrink-0 whitespace-nowrap text-foreground">
-          {data[data.length - 1]?.primary.toFixed(1)}%
-          {typeof data[data.length - 1]?.secondary === 'number'
-            ? ` · ${data[data.length - 1]?.secondary?.toFixed(1)}%`
+          {lastPoint?.primary.toFixed(1)}%
+          {typeof lastPoint?.secondary === 'number'
+            ? ` · ${lastPoint.secondary.toFixed(1)}%`
             : ''}
         </span>
       </div>
@@ -84,7 +144,7 @@ export function TelemetryAreaChart({
       <svg
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="none"
-        className="w-full overflow-hidden rounded-xl border border-border bg-background/70 text-foreground"
+        className="rig-well w-full overflow-hidden text-foreground"
         style={{ height }}
       >
         <defs>
@@ -93,41 +153,63 @@ export function TelemetryAreaChart({
             <stop offset="100%" stopColor={primaryColor} stopOpacity="0.01" />
           </linearGradient>
         </defs>
+
         {[0.25, 0.5, 0.75].map((pct) => {
-          const y = height - 16 - (height - 28) * pct;
+          const y = baselineY - (height - 26) * pct;
           return (
-            <line
-              key={pct}
-              x1={10}
-              x2={width - 10}
-              y1={y}
-              y2={y}
-              stroke="rgb(var(--border))"
-              strokeDasharray="3 5"
-              strokeWidth="1"
-            />
+            <g key={pct}>
+              <line
+                x1={padX}
+                x2={width - padX}
+                y1={y}
+                y2={y}
+                stroke="rgb(var(--border))"
+                strokeDasharray="2 4"
+                strokeWidth="1"
+              />
+              <text
+                x={width - padX - 2}
+                y={y - 3}
+                textAnchor="end"
+                fill="rgb(var(--muted))"
+                fontSize="8.5"
+                fontFamily="JetBrains Mono Variable, IBM Plex Mono, monospace"
+              >
+                {Math.round(pct * maxValue)}
+              </text>
+            </g>
           );
         })}
-        <path d={areaPath} fill={`url(#${gradId})`} />
-        {secondPath ? (
+
+        <path d={primaryPaths.areaPath(baselineY)} fill={`url(#${gradId})`} />
+
+        {secondaryPts.length >= 2 ? (
           <path
-            d={secondPath}
+            d={secondaryPaths.linePath}
             fill="none"
             stroke={secondaryColor}
-            strokeWidth="1.65"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            strokeWidth="1.5"
             strokeOpacity="0.88"
           />
         ) : null}
+
         <path
-          d={linePath}
+          d={primaryPaths.linePath}
           fill="none"
           stroke={primaryColor}
-          strokeWidth="1.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          strokeWidth="1.85"
         />
+
+        {lastPrimary ? (
+          <circle
+            cx={lastPrimary.x}
+            cy={lastPrimary.y}
+            r="3.2"
+            fill={primaryColor}
+            stroke="rgb(var(--card))"
+            strokeWidth="1.5"
+          />
+        ) : null}
       </svg>
     </div>
   );

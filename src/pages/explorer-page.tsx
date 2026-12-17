@@ -43,6 +43,7 @@ export function ExplorerPage() {
     analyzing,
     scanProgress,
     analysisError,
+    devVault,
     runAnalyze,
     cancelAnalyze,
     requestPrune,
@@ -116,7 +117,7 @@ export function ExplorerPage() {
   return (
     <div className="space-y-5 pb-8">
       {/* Toolbar Control Header */}
-      <Card className="glass-panel border-border py-4">
+      <Card className="rig-panel border-border py-4">
         <CardContent className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <Select
@@ -127,10 +128,10 @@ export function ExplorerPage() {
                 setSelectedNode(null);
               }}
             >
-              <SelectTrigger className="font-mono-num h-9 w-[220px] rounded-xl text-xs">
+              <SelectTrigger className="font-mono-num h-9 w-[220px] rounded-md text-xs">
                 <SelectValue placeholder="Select volume" />
               </SelectTrigger>
-              <SelectContent className="glass-popover">
+              <SelectContent>
                 {volumes.map((v) => (
                   <SelectItem key={v.mountPoint} value={v.mountPoint} className="font-mono-num text-xs">
                     {v.mountPoint} ({formatBytes(v.usedBytes)} used)
@@ -182,7 +183,7 @@ export function ExplorerPage() {
       </Card>
 
       {analyzing && scanProgress ? (
-        <Card className="glass-panel border-border py-3.5">
+        <Card className="rig-panel border-border py-3.5">
           <CardContent className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-mono-num font-medium text-foreground">
@@ -204,8 +205,8 @@ export function ExplorerPage() {
         </div>
       ) : null}
 
-      {/* Breadcrumbs + Monochrome Treemap */}
-      <Card className="glass-panel border-border py-5">
+      {/* Breadcrumbs + CAD Hatched Treemap */}
+      <Card className="rig-panel border-border py-5">
         <CardContent className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Breadcrumb>
@@ -251,6 +252,21 @@ export function ExplorerPage() {
           <StorageTreemap
             nodes={currentChildren}
             selectedPath={selectedNode?.path ?? null}
+            isRegenerable={(node) => {
+              const lower = node.name.toLowerCase();
+              if (
+                /(node_modules|target|\.venv|__pycache__|cache|temp|shaders|dist|\.next)/.test(
+                  lower,
+                )
+              ) {
+                return true;
+              }
+              return (devVault?.projects ?? []).some((proj) =>
+                proj.artifactPaths.some(
+                  (art) => art.startsWith(node.path) || node.path.startsWith(art),
+                ),
+              );
+            }}
             onSelect={(node) => setSelectedNode(node)}
             onDrill={(path) => {
               if (analysis?.allDirs[path]) {
@@ -273,7 +289,7 @@ export function ExplorerPage() {
 
       {/* Bottom Split: Virtualized Directory Contents + Inspector */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <Card className="glass-panel overflow-hidden border-border py-0 lg:col-span-8">
+        <Card className="rig-panel overflow-hidden border-border py-0 lg:col-span-8">
           <div className="flex items-center justify-between border-b border-border px-5 py-3 text-xs">
             <span className="font-medium text-foreground">
               Directory Contents ({currentChildren.length})
@@ -354,7 +370,7 @@ export function ExplorerPage() {
           </div>
         </Card>
 
-        <Card className="glass-panel flex flex-col justify-between border-border py-5 lg:col-span-4">
+        <Card className="rig-panel flex flex-col justify-between border-border py-5 lg:col-span-4">
           <div className="space-y-4">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-0">
               <CardTitle className="text-sm font-semibold">Target Inspector</CardTitle>

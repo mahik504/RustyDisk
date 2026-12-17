@@ -38,21 +38,21 @@ Compiled release sizes: `RustyDisk.exe` (9.55 MB), `rustydisk-cli.exe` (2.57 MB)
 
 ## Desktop interface
 
-The v1.0.0 UI uses React 19, TypeScript strict mode, Tailwind CSS 4, `shadcn/ui` primitives, `GSAP`, `Lenis` smooth scrolling, pointer-reactive CSS `GlassLighting`, and one lazy-loaded `@react-three/fiber` scene. It supports Light (Warm Paper `#F8F7F3`), Dark (Obsidian `#000000`), and System appearance modes across 13 screens:
+The desktop UI uses React 19, TypeScript strict mode, Tailwind CSS 4, `shadcn/ui` primitives, `GSAP`, `Lenis` smooth scrolling, `morphicons`, Bayer `DitherField` / `GlyphMatrix` canvas effects, and one lazy-loaded `@react-three/fiber` scene. It supports Silicon Rig Dark (`#101318` steel slate with `#E06D3B` copper accents), Cyanotype Vellum Light (`#EEF2F6` drafting paper with `#1D5FD6` cobalt accents), and System appearance modes across 13 docked screens:
 
-1. Overview Cockpit: Volume utilization bars, optical liquid glass platter scene (with SVG still fallback), quick triage tiles (`01` to `04`), composition bar, and live telemetry waveform.
-2. Disk Explorer: Monochrome squarified treemap, extension share bar, path breadcrumbs, virtualized tree table (`@tanstack/react-virtual`), and Target Inspector.
-3. Deep Cleanup & Privacy: Declarative system cache, shader, and browser cleanup targets filtered by safety risk, preserving logins and bookmarks.
+1. Overview Cockpit: Volume utilization telemetry (`UsageMeter` with interactive segment filtering and ASCII block density strip), smoked-quartz 3D `SectorPlatterRig` (with SVG still fallback), quick triage tiles (`01` to `04`), and stepped live oscilloscope waveform.
+2. Disk Explorer: CAD-hatched squarified treemap highlighting regenerable build/cache folders, semantic extension share bar, path breadcrumbs, virtualized tree table (`@tanstack/react-virtual`), and Target Inspector.
+3. Deep Cleanup & Privacy: Declarative system cache, shader, and browser cleanup targets filtered by safety risk, preserving logins and bookmarks alongside a 1.4 s hold-to-confirm bypass gate for permanent deletion.
 4. Large Files: Virtualized heaviest binary search filtered by extension and size threshold.
 5. Duplicate Files: Exact `BLAKE3` duplicate groups with keeper rules (`oldest`, `newest`, `shortestPath`) and hardlink isolation.
 6. Developer Vault: Project build outputs separated from protected source and secret paths.
 7. AI Models & Agents: Local model stores with Ollama shared-blob warnings and read-only coding agent guards.
 8. Gaming Hub: Installed libraries, orphaned game folders, and GPU shader caches.
-9. System Monitor: Live CPU/RAM curves, DXGI VRAM readout, battery/network metrics, and top resource consumers.
+9. System Monitor: `CircularGauge` dials, stepped CPU/RAM oscilloscope curves, DXGI VRAM readout, battery/network metrics, and top resource consumers.
 10. Apps & Startup: Registry uninstall inventory (launched strictly by backend Registry ID) and login items.
 11. Tuning & Maintenance: Reversible Windows developer/storage toggles and allowlisted native maintenance utilities (`Dism`, `sfc`).
 12. History & Audit: SQLite volume scan deltas and cleanup logs stored locally under `%LOCALAPPDATA%\RustyDisk\rustydisk.db`.
-13. Settings: Light/Dark/System mode controls, scan exclusions, and local polling interval controls.
+13. Settings: Silicon Rig Dark, Cyanotype Vellum Light, and System mode controls, scan exclusions, and local polling interval controls.
 
 ## Repository layout
 

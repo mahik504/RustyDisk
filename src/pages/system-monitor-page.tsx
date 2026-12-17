@@ -1,4 +1,5 @@
 import { Activity, BatteryCharging, Cpu, HardDrive, Network, Pause, Play, RefreshCw } from 'lucide-react';
+import { CircularGauge } from '@/components/charts/circular-gauge';
 import { TelemetryAreaChart } from '@/components/charts/telemetry-sparkline';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,6 +36,13 @@ export function SystemMonitorPage() {
     gpu && gpu.dedicatedUsedBytes !== null && gpu.dedicatedTotalBytes !== null
       ? `${formatBytes(gpu.dedicatedUsedBytes)} / ${formatBytes(gpu.dedicatedTotalBytes)}`
       : gpu?.statusNote || 'Not supported';
+  const vramPct =
+    gpu &&
+    gpu.dedicatedUsedBytes !== null &&
+    gpu.dedicatedTotalBytes !== null &&
+    gpu.dedicatedTotalBytes > 0
+      ? (gpu.dedicatedUsedBytes / gpu.dedicatedTotalBytes) * 100
+      : 0;
 
   const sharedVramString =
     gpu && gpu.sharedUsedBytes !== null && gpu.sharedTotalBytes !== null
@@ -43,10 +51,10 @@ export function SystemMonitorPage() {
 
   return (
     <div className="space-y-5 pb-8">
-      <Card className="glass-panel border-border py-5">
+      <Card className="rig-panel border-border py-5">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 pb-3">
           <div>
-            <CardTitle className="font-editorial text-2xl font-normal tracking-tight">
+            <CardTitle className="font-display text-2xl font-semibold tracking-tight">
               System Monitor & DXGI Telemetry
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
@@ -60,10 +68,10 @@ export function SystemMonitorPage() {
               value={String(telemetryIntervalMs)}
               onValueChange={(v) => setTelemetryIntervalMs(Number(v))}
             >
-              <SelectTrigger className="font-mono-num h-9 w-[150px] rounded-xl text-xs">
+              <SelectTrigger className="font-mono-num h-9 w-[150px] rounded-md text-xs">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="glass-popover">
+              <SelectContent>
                 <SelectItem value="1000" className="font-mono-num text-xs">
                   1s High Rate
                 </SelectItem>
@@ -91,22 +99,42 @@ export function SystemMonitorPage() {
             </Button>
           </div>
         </CardHeader>
-        <CardContent>
-          <TelemetryAreaChart
-            data={cpuRamData}
-            primaryLabel="CPU Utilization %"
-            secondaryLabel="Physical Memory %"
-            height={172}
-          />
+
+        <CardContent className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-center">
+          <div className="flex items-center justify-around gap-3 lg:col-span-4">
+            <CircularGauge
+              value={hardware?.cpuUsagePercent ?? 0}
+              label="CPU"
+              primaryColor="rgb(var(--primary))"
+            />
+            <CircularGauge
+              value={hardware?.memoryPercent ?? 0}
+              label="RAM"
+              primaryColor="rgb(var(--telemetry))"
+            />
+            <CircularGauge
+              value={vramPct}
+              label="VRAM"
+              primaryColor="rgb(var(--safe))"
+            />
+          </div>
+          <div className="lg:col-span-8">
+            <TelemetryAreaChart
+              data={cpuRamData}
+              primaryLabel="CPU Utilization %"
+              secondaryLabel="Physical Memory %"
+              height={164}
+            />
+          </div>
         </CardContent>
       </Card>
 
       {/* Hairline Sensor Grid */}
-      <div className="os-window grid grid-cols-1 gap-px bg-border md:grid-cols-2 xl:grid-cols-4">
+      <div className="rig-well grid grid-cols-1 gap-px overflow-hidden bg-border md:grid-cols-2 xl:grid-cols-4">
         <div className="space-y-2 bg-card p-4">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              <Cpu className="h-4 w-4" />
+              <Cpu className="h-4 w-4 text-primary" />
               <span>Processor</span>
             </span>
             <Badge variant="default" className="font-mono-num">
@@ -127,7 +155,7 @@ export function SystemMonitorPage() {
         <div className="space-y-2 bg-card p-4">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              <Activity className="h-4 w-4" />
+              <Activity className="h-4 w-4 text-telemetry" />
               <span>Memory</span>
             </span>
             <Badge variant="secondary" className="font-mono-num">
@@ -150,7 +178,7 @@ export function SystemMonitorPage() {
         <div className="space-y-2 bg-card p-4">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              <HardDrive className="h-4 w-4" />
+              <HardDrive className="h-4 w-4 text-safe" />
               <span>GPU & VRAM</span>
             </span>
             <Badge variant="outline">{gpu?.vendor ?? 'N/A'}</Badge>
@@ -169,7 +197,7 @@ export function SystemMonitorPage() {
         <div className="space-y-2 bg-card p-4">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              <Network className="h-4 w-4" />
+              <Network className="h-4 w-4 text-muted-foreground" />
               <span>Net & Power</span>
             </span>
             <Badge variant="outline">
@@ -189,15 +217,15 @@ export function SystemMonitorPage() {
 
       {/* Top Process Consumers */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Card className="glass-panel border-border py-5">
+        <Card className="rig-panel border-border py-5">
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold">Top CPU Consumers</CardTitle>
+            <CardTitle className="font-display text-sm font-semibold">Top CPU Consumers</CardTitle>
           </CardHeader>
           <CardContent className="space-y-1.5">
             {(hardware?.topCpuProcesses ?? []).map((proc) => (
               <div
                 key={`cpu-${proc.pid}`}
-                className="flex items-center justify-between rounded-xl border border-border/70 bg-background/60 px-3.5 py-2 text-xs"
+                className="rig-well flex items-center justify-between px-3.5 py-2 text-xs"
               >
                 <div className="min-w-0 truncate font-medium text-foreground">
                   {proc.name}{' '}
@@ -207,7 +235,7 @@ export function SystemMonitorPage() {
                 </div>
                 <div className="font-mono-num flex shrink-0 items-center gap-3">
                   <span className="text-muted-foreground">{formatBytes(proc.memoryBytes)}</span>
-                  <span className="w-12 text-right font-semibold text-foreground">
+                  <span className="w-12 text-right font-semibold text-primary">
                     {proc.cpuPercent.toFixed(1)}%
                   </span>
                 </div>
@@ -216,15 +244,15 @@ export function SystemMonitorPage() {
           </CardContent>
         </Card>
 
-        <Card className="glass-panel border-border py-5">
+        <Card className="rig-panel border-border py-5">
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold">Top Memory Consumers</CardTitle>
+            <CardTitle className="font-display text-sm font-semibold">Top Memory Consumers</CardTitle>
           </CardHeader>
           <CardContent className="space-y-1.5">
             {(hardware?.topMemoryProcesses ?? []).map((proc) => (
               <div
                 key={`mem-${proc.pid}`}
-                className="flex items-center justify-between rounded-xl border border-border/70 bg-background/60 px-3.5 py-2 text-xs"
+                className="rig-well flex items-center justify-between px-3.5 py-2 text-xs"
               >
                 <div className="min-w-0 truncate font-medium text-foreground">
                   {proc.name}{' '}

@@ -18,20 +18,20 @@ export function AboutModal() {
 
   return (
     <Dialog open={aboutOpen} onOpenChange={setAboutOpen}>
-      <DialogContent className="os-window max-w-md border-border p-6">
+      <DialogContent className="rig-modal max-w-md border-border p-6">
         <DialogHeader className="text-left">
           <div className="flex items-center gap-3">
             <img
               src="/rustydisk-logo.svg"
               alt="RustyDisk Logo"
-              className="h-11 w-11 rounded-[12px]"
+              className="h-11 w-11 rounded-md border border-border"
             />
             <div>
-              <DialogTitle className="text-base font-semibold tracking-tight text-foreground">
+              <DialogTitle className="font-display text-base font-semibold tracking-tight text-foreground">
                 RustyDisk
               </DialogTitle>
               <DialogDescription className="font-mono-num text-xs text-muted-foreground">
-                Version 1.0.0 · Clean-Room Rust Engine
+                Version 1.0.0 · Silicon Metrology Engine
               </DialogDescription>
             </div>
           </div>
@@ -40,7 +40,7 @@ export function AboutModal() {
         <div className="space-y-3 text-xs leading-relaxed text-muted-foreground">
           <p>
             RustyDisk is an independent open-source Windows storage intelligence, deduplication,
-            and developer artifact cockpit powered by parallel NTFS/MFT scanning, staged BLAKE3
+            and developer artifact instrument powered by parallel NTFS/MFT scanning, staged BLAKE3
             hashing, and Recycle-Bin-first safeguards.
           </p>
 
@@ -52,11 +52,11 @@ export function AboutModal() {
 
           <Separator />
 
-          <div className="flex items-center gap-2 rounded-xl border border-border bg-background/60 p-3 text-xs text-foreground">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-foreground" />
+          <div className="rig-well flex items-center gap-2.5 p-3 text-xs text-foreground">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />
             <span>
               Destructive operations enforce canonical path checks, reparse/junction guards, and
-              Recycle Bin recovery by default.
+              hold-to-confirm gates when bypassing the Windows Recycle Bin.
             </span>
           </div>
         </div>

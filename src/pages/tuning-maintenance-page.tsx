@@ -42,10 +42,10 @@ export function TuningMaintenancePage() {
 
   return (
     <div className="space-y-6 pb-8">
-      <Card className="glass-panel border-border py-5">
+      <Card className="rig-panel border-border py-5">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
           <div>
-            <CardTitle className="font-editorial text-2xl font-normal tracking-tight">
+            <CardTitle className="font-display text-2xl font-semibold tracking-tight">
               Windows Optimization & System Maintenance
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
@@ -65,7 +65,7 @@ export function TuningMaintenancePage() {
           <span>Verifiable Windows Tweaks</span>
         </div>
 
-        <div className="os-window grid grid-cols-1 gap-px bg-border lg:grid-cols-2">
+        <div className="rig-well grid grid-cols-1 gap-px overflow-hidden bg-border lg:grid-cols-2">
           {tuning.map((item) => (
             <div key={item.id} className="flex items-start justify-between gap-4 bg-card p-4">
               <div className="space-y-1.5">
@@ -97,12 +97,12 @@ export function TuningMaintenancePage() {
         </div>
 
         {maintOutput ? (
-          <Card className="glass-panel border-border p-4 font-mono-num text-xs whitespace-pre-wrap text-foreground">
+          <Card className="rig-panel border-border p-4 font-mono-num text-xs whitespace-pre-wrap text-foreground">
             {maintOutput}
           </Card>
         ) : null}
 
-        <div className="os-window grid grid-cols-1 gap-px bg-border md:grid-cols-2">
+        <div className="rig-well grid grid-cols-1 gap-px overflow-hidden bg-border md:grid-cols-2">
           {maintenance.map((task) => (
             <div key={task.id} className="flex flex-col justify-between gap-4 bg-card p-4">
               <div className="space-y-2">

@@ -54,10 +54,10 @@ export function LargeFilesPage() {
 
   return (
     <div className="space-y-5 pb-8">
-      <Card className="glass-panel border-border py-5">
+      <Card className="rig-panel border-border py-5">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 pb-3">
           <div>
-            <CardTitle className="font-editorial text-2xl font-normal tracking-tight">
+            <CardTitle className="font-display text-2xl font-semibold tracking-tight">
               Large Files Radar
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
@@ -86,15 +86,15 @@ export function LargeFilesPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter filename or full path..."
-                className="rounded-xl pl-9"
+                className="rounded-md pl-9"
               />
             </div>
 
             <Select value={String(minMb)} onValueChange={(v) => setMinMb(Number(v))}>
-              <SelectTrigger className="font-mono-num h-9 w-[140px] rounded-xl text-xs">
+              <SelectTrigger className="font-mono-num h-9 w-[140px] rounded-md text-xs">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="glass-popover">
+              <SelectContent>
                 <SelectItem value="10" className="font-mono-num text-xs">
                   &gt;= 10 MB
                 </SelectItem>
@@ -113,7 +113,7 @@ export function LargeFilesPage() {
         </CardContent>
       </Card>
 
-      <Card className="glass-panel overflow-hidden border-border py-0">
+      <Card className="rig-panel overflow-hidden border-border py-0">
         <div ref={parentRef} data-lenis-prevent className="h-[460px] overflow-auto">
           {filtered.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 text-xs text-muted-foreground">

@@ -33,10 +33,10 @@ export function AiModelsPage() {
 
   return (
     <div className="space-y-5 pb-8">
-      <Card className="glass-panel border-border py-5">
+      <Card className="rig-panel border-border py-5">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 pb-3">
           <div>
-            <CardTitle className="font-editorial text-2xl font-normal tracking-tight">
+            <CardTitle className="font-display text-2xl font-semibold tracking-tight">
               AI Models & Agent Storage
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
@@ -63,7 +63,7 @@ export function AiModelsPage() {
             }))}
           />
 
-          <div className="os-window grid grid-cols-1 gap-px bg-border sm:grid-cols-3">
+          <div className="rig-well grid grid-cols-1 gap-px overflow-hidden bg-border sm:grid-cols-3">
             <div className="bg-card p-4">
               <div className="text-xs text-muted-foreground">Local Model Weights</div>
               <div className="font-mono-num mt-1 text-2xl font-semibold text-foreground">
@@ -104,11 +104,11 @@ export function AiModelsPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search model family or provider..."
-          className="rounded-xl pl-9"
+          className="rounded-md pl-9"
         />
       </div>
 
-      <Card className="os-window overflow-hidden border-border py-0">
+      <Card className="rig-panel overflow-hidden border-border py-0">
         <div className="divide-y divide-border">
           {filteredModels.map((model) => (
             <div
@@ -179,7 +179,7 @@ export function AiModelsPage() {
       </Card>
 
       {(aiModels?.agents ?? []).length > 0 ? (
-        <Card className="glass-panel border-border py-5">
+        <Card className="rig-panel border-border py-5">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-semibold">
               AI Coding Agents (Credentials & History Guarded)

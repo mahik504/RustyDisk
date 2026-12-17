@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import type { AnalysisNode } from '@/lib/types';
 import { formatBytes } from '@/lib/format';
 
@@ -8,6 +8,7 @@ export interface TreemapItem {
   value: number;
   fileCount: number;
   isDir: boolean;
+  regenerable: boolean;
 }
 
 interface LayoutRect {
@@ -19,8 +20,21 @@ interface LayoutRect {
   shadeIdx: number;
 }
 
-const MONOCHROME_FILL_OPACITIES = [0.24, 0.17, 0.12, 0.29, 0.14, 0.09, 0.21, 0.15];
-const BAR_OPACITIES = [0.92, 0.68, 0.48, 0.34, 0.22, 0.14];
+const SLATE_FILL_OPACITIES = [0.22, 0.16, 0.11, 0.27, 0.14, 0.09, 0.19, 0.13];
+const COMPOSITION_PALETTE = [
+  'rgb(var(--primary))',
+  'rgb(var(--telemetry))',
+  'rgb(var(--warning))',
+  'rgb(var(--safe))',
+  'rgb(var(--muted))',
+  'rgb(var(--foreground) / 0.4)',
+];
+const REGEN_NAME_PATTERN =
+  /(^|[\\/._-])(node_modules|target|\.venv|__pycache__|cache|temp|shaders|dist|\.next|cargo|pip|shader|shadercache)($|[\\/._-])/i;
+
+function defaultIsRegenerable(node: AnalysisNode): boolean {
+  return REGEN_NAME_PATTERN.test(node.name) || REGEN_NAME_PATTERN.test(node.path);
+}
 
 function computeTreemap(
   items: TreemapItem[],
@@ -91,17 +105,21 @@ export function StorageTreemap({
   onDrill,
   onSelect,
   selectedPath,
+  isRegenerable,
 }: {
   nodes: AnalysisNode[];
   onDrill: (path: string) => void;
   onSelect: (node: AnalysisNode) => void;
   selectedPath: string | null;
+  isRegenerable?: (node: AnalysisNode) => boolean;
 }) {
   const [hovered, setHovered] = useState<LayoutRect | null>(null);
+  const hatchId = useId().replace(/:/g, '');
   const width = 920;
   const height = 276;
 
   const { items, totalBytes, nodeMap } = useMemo(() => {
+    const checker = isRegenerable ?? defaultIsRegenerable;
     const sorted = [...nodes].sort((a, b) => b.allocatedBytes - a.allocatedBytes);
     const top = sorted.slice(0, 26);
     const restBytes = sorted.slice(26).reduce((acc, n) => acc + n.allocatedBytes, 0);
@@ -111,6 +129,7 @@ export function StorageTreemap({
       value: Math.max(n.allocatedBytes, 1),
       fileCount: n.fileCount,
       isDir: n.isDir,
+      regenerable: checker(n),
     }));
     if (restBytes > 0) {
       list.push({
@@ -119,38 +138,65 @@ export function StorageTreemap({
         value: restBytes,
         fileCount: sorted.slice(26).reduce((acc, n) => acc + n.fileCount, 0),
         isDir: false,
+        regenerable: false,
       });
     }
     const map = new Map<string, AnalysisNode>(top.map((n) => [n.path, n]));
     const sum = list.reduce((acc, n) => acc + n.value, 0);
     return { items: list, totalBytes: sum, nodeMap: map };
-  }, [nodes]);
+  }, [nodes, isRegenerable]);
 
   const rects = useMemo(() => computeTreemap(items, width, height), [items]);
 
   if (rects.length === 0) {
     return (
-      <div className="flex h-[250px] items-center justify-center rounded-xl border border-dashed border-border text-xs text-muted-foreground">
-        Select a volume or directory scan to populate interactive allocation geometry.
+      <div className="rig-well flex h-[250px] items-center justify-center border-dashed text-xs text-muted-foreground">
+        Select a volume or directory scan to populate CAD allocation geometry.
       </div>
     );
   }
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-border bg-background/70">
+    <div className="rig-well relative overflow-hidden p-1">
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="block h-[276px] w-full select-none"
         role="img"
-        aria-label="Disk space allocation treemap"
+        aria-label="Disk space allocation CAD treemap"
       >
+        <defs>
+          <pattern
+            id={`hatch-${hatchId}`}
+            width="8"
+            height="8"
+            patternTransform="rotate(45)"
+            patternUnits="userSpaceOnUse"
+          >
+            <line
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="8"
+              stroke="rgb(var(--primary))"
+              strokeOpacity="0.34"
+              strokeWidth="2"
+            />
+          </pattern>
+        </defs>
+
         {rects.map((rect) => {
           const isSelected = selectedPath === rect.item.path;
           const isHovered = hovered?.item.path === rect.item.path;
+          const active = isSelected || isHovered;
           const canLabel = rect.w > 78 && rect.h > 28;
           const showSize = rect.w > 98 && rect.h > 46;
           const fillOp =
-            MONOCHROME_FILL_OPACITIES[rect.shadeIdx % MONOCHROME_FILL_OPACITIES.length] ?? 0.16;
+            SLATE_FILL_OPACITIES[rect.shadeIdx % SLATE_FILL_OPACITIES.length] ?? 0.16;
+
+          const rx = rect.x + 1.5;
+          const ry = rect.y + 1.5;
+          const rw = Math.max(1, rect.w - 3);
+          const rh = Math.max(1, rect.h - 3);
 
           return (
             <g
@@ -169,37 +215,75 @@ export function StorageTreemap({
               }}
             >
               <rect
-                x={rect.x + 1.5}
-                y={rect.y + 1.5}
-                width={Math.max(1, rect.w - 3)}
-                height={Math.max(1, rect.h - 3)}
-                rx={6}
-                fill="rgb(var(--foreground))"
-                fillOpacity={isSelected ? Math.min(0.42, fillOp + 0.18) : isHovered ? fillOp + 0.08 : fillOp}
-                stroke={isSelected ? 'rgb(var(--telemetry))' : 'rgb(var(--foreground))'}
-                strokeWidth={isSelected ? 1.75 : 1}
-                strokeOpacity={isSelected ? 0.95 : 0.24}
+                x={rx}
+                y={ry}
+                width={rw}
+                height={rh}
+                rx={3}
+                fill={rect.item.regenerable ? 'rgb(var(--primary))' : 'rgb(var(--foreground))'}
+                fillOpacity={
+                  rect.item.regenerable
+                    ? active
+                      ? 0.28
+                      : 0.14
+                    : isSelected
+                      ? Math.min(0.4, fillOp + 0.16)
+                      : isHovered
+                        ? fillOp + 0.08
+                        : fillOp
+                }
+                stroke={
+                  isSelected
+                    ? 'rgb(var(--primary))'
+                    : isHovered
+                      ? 'rgb(var(--telemetry))'
+                      : 'rgb(var(--border))'
+                }
+                strokeWidth={isSelected ? 1.75 : isHovered ? 1.25 : 1}
               />
+
+              {rect.item.regenerable ? (
+                <rect
+                  x={rx}
+                  y={ry}
+                  width={rw}
+                  height={rh}
+                  rx={3}
+                  fill={`url(#hatch-${hatchId})`}
+                  pointerEvents="none"
+                />
+              ) : null}
+
+              {isSelected && rw > 18 && rh > 18 ? (
+                <path
+                  d={`M ${rx + 4} ${ry + 10} V ${ry + 4} H ${rx + 10} M ${rx + rw - 10} ${ry + rh - 4} H ${rx + rw - 4} V ${ry + rh - 10}`}
+                  fill="none"
+                  stroke="rgb(var(--primary))"
+                  strokeWidth="1.5"
+                />
+              ) : null}
+
               {canLabel ? (
                 <text
-                  x={rect.x + 10}
-                  y={rect.y + 20}
+                  x={rect.x + 9}
+                  y={rect.y + 19}
                   fill="rgb(var(--foreground))"
                   fontSize="11"
-                  fontWeight="500"
+                  fontWeight="600"
                 >
-                  {rect.item.name.slice(0, Math.floor((rect.w - 18) / 6.6))}
+                  {rect.item.name.slice(0, Math.floor((rect.w - 18) / 6.7))}
                 </text>
               ) : null}
               {showSize ? (
                 <text
-                  x={rect.x + 10}
-                  y={rect.y + 36}
+                  x={rect.x + 9}
+                  y={rect.y + 35}
                   fill="rgb(var(--muted))"
                   fontSize="10"
-                  fontFamily="IBM Plex Mono, monospace"
+                  fontFamily="JetBrains Mono Variable, IBM Plex Mono, monospace"
                 >
                   {formatBytes(rect.item.value)}
+                  {rect.item.regenerable && rect.w > 148 ? ' · CACHE' : ''}
                 </text>
               ) : null}
             </g>
@@ -208,9 +292,16 @@ export function StorageTreemap({
       </svg>
 
       {hovered ? (
-        <div className="glass-popover pointer-events-none absolute bottom-3 left-3 px-3 py-2 text-[11px]">
-          <div className="font-medium text-foreground">{hovered.item.name}</div>
-          <div className="font-mono-num text-muted-foreground">
+        <div className="rig-modal pointer-events-none absolute bottom-3 left-3 px-3 py-2 text-[11px]">
+          <div className="flex items-center gap-2">
+            <span className="font-medium text-foreground">{hovered.item.name}</span>
+            {hovered.item.regenerable ? (
+              <span className="font-mono-num rounded bg-primary/15 px-1.5 py-0.5 text-[9px] text-primary">
+                CAD HATCH · BUILD/CACHE
+              </span>
+            ) : null}
+          </div>
+          <div className="font-mono-num mt-0.5 text-muted-foreground">
             {formatBytes(hovered.item.value)} (
             {((hovered.item.value / Math.max(totalBytes, 1)) * 100).toFixed(1)}%) ·{' '}
             {hovered.item.fileCount.toLocaleString()} files
@@ -230,38 +321,40 @@ export function AllocationCompositionBar({
   const total = segments.reduce((acc, s) => acc + Math.max(0, s.bytes), 0);
   if (total <= 0) {
     return (
-      <div className="h-2.5 w-full rounded-full border border-border bg-background/70" />
+      <div className="rig-well h-2.5 w-full" />
     );
   }
   return (
     <div className="space-y-2.5">
-      <div className="flex h-2.5 w-full overflow-hidden rounded-full border border-border bg-background/80">
+      <div className="rig-well flex h-3 w-full overflow-hidden p-0.5">
         {segments.map((seg, idx) => {
           const pct = (seg.bytes / total) * 100;
           if (pct <= 0.3) return null;
-          const opacity = BAR_OPACITIES[idx % BAR_OPACITIES.length] ?? 0.25;
+          const segColor =
+            seg.color ?? COMPOSITION_PALETTE[idx % COMPOSITION_PALETTE.length] ?? 'rgb(var(--primary))';
           return (
             <div
               key={`${seg.label}-${idx}`}
               style={{
                 width: `${pct}%`,
-                backgroundColor: seg.color ?? `rgb(var(--foreground) / ${opacity})`,
+                backgroundColor: segColor,
               }}
               title={`${seg.label}: ${formatBytes(seg.bytes)} (${pct.toFixed(1)}%)`}
-              className="h-full border-r border-background/50 last:border-r-0 transition-[width] duration-300"
+              className="h-full border-r border-background first:rounded-l-[2px] last:rounded-r-[2px] last:border-r-0 transition-[width] duration-300"
             />
           );
         })}
       </div>
       <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[11px] text-muted-foreground">
         {segments.slice(0, 6).map((seg, idx) => {
-          const opacity = BAR_OPACITIES[idx % BAR_OPACITIES.length] ?? 0.25;
+          const segColor =
+            seg.color ?? COMPOSITION_PALETTE[idx % COMPOSITION_PALETTE.length] ?? 'rgb(var(--primary))';
           return (
             <div key={`${seg.label}-leg-${idx}`} className="flex items-center gap-1.5">
               <span
-                className="inline-block h-2 w-2 rounded-[3px]"
+                className="inline-block h-2 w-2 rounded-[2px]"
                 style={{
-                  backgroundColor: seg.color ?? `rgb(var(--foreground) / ${opacity})`,
+                  backgroundColor: segColor,
                 }}
               />
               <span>{seg.label}</span>

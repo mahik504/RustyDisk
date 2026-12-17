@@ -1,50 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
   <defs>
-    <linearGradient id="rd-surface" x1="24" y1="16" x2="232" y2="240" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#141417" />
-      <stop offset="55%" stop-color="#09090B" />
-      <stop offset="100%" stop-color="#050507" />
+    <linearGradient id="rd-chassis" x1="20" y1="16" x2="236" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A2029" />
+      <stop offset="55%" stop-color="#101318" />
+      <stop offset="100%" stop-color="#090B0E" />
     </linearGradient>
-    <linearGradient id="rd-glass-edge" x1="128" y1="16" x2="128" y2="120" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16" />
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
-    </linearGradient>
-    <linearGradient id="rd-platter" x1="56" y1="56" x2="200" y2="200" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="68%" stop-color="#E4E4E7" />
-      <stop offset="100%" stop-color="#A1A1AA" />
+    <linearGradient id="rd-copper" x1="56" y1="48" x2="208" y2="208" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F28B5A" />
+      <stop offset="55%" stop-color="#E06D3B" />
+      <stop offset="100%" stop-color="#B84B1E" />
     </linearGradient>
   </defs>
 
-  <!-- Monochrome Obsidian Housing -->
-  <rect x="12" y="12" width="232" height="232" rx="56" fill="url(#rd-surface)" />
-  <rect x="14" y="14" width="228" height="228" rx="54" stroke="#27272A" stroke-width="4" />
+  <!-- Anodized Carbon Instrument Housing -->
+  <rect x="12" y="12" width="232" height="232" rx="44" fill="url(#rd-chassis)" />
+  <rect x="14" y="14" width="228" height="228" rx="42" stroke="#283240" stroke-width="4" />
+
+  <!-- Corner CAD Registration Ticks -->
+  <path d="M36 44 H52 M44 36 V52" stroke="#475569" stroke-width="3" stroke-linecap="square" />
+  <path d="M204 212 H220 M212 204 V220" stroke="#475569" stroke-width="3" stroke-linecap="square" />
+
+  <!-- Precision Calibrated Platter Ring -->
+  <circle cx="128" cy="128" r="78" stroke="#232B36" stroke-width="3" />
+  <circle cx="128" cy="128" r="54" stroke="#2C3645" stroke-width="2" stroke-dasharray="5 7" />
+
+  <!-- Active Oxidized Copper Data Sector -->
   <path
-    d="M66 16 H190 C216 16 238 38 238 66 V76 C192 60 64 60 18 76 V66 C18 38 40 16 66 16 Z"
-    fill="url(#rd-glass-edge)"
+    d="M184.5 184.5 A80 80 0 1 1 208 128"
+    stroke="url(#rd-copper)"
+    stroke-width="15"
+    stroke-linecap="butt"
   />
 
-  <!-- Calibrated Track Reticle -->
-  <circle cx="128" cy="128" r="82" stroke="#27272A" stroke-width="2" />
-  <circle cx="128" cy="128" r="54" stroke="#27272A" stroke-width="1.5" stroke-dasharray="4 6" />
-
-  <!-- Primary Precision Disk Platter Ring (285 deg calibrated sector) -->
-  <path
-    d="M181.2 181.2 A75.2 75.2 0 1 1 203.2 128"
-    stroke="url(#rd-platter)"
-    stroke-width="14"
-    stroke-linecap="round"
-  />
-
-  <!-- Inner Glass Optical Aperture Wedge -->
-  <path
-    d="M156 156 L194 194"
-    stroke="#FAFAFA"
-    stroke-width="10"
-    stroke-linecap="round"
-  />
-
-  <!-- Spindle & Focal Core -->
-  <circle cx="128" cy="128" r="27" fill="#09090B" stroke="#FAFAFA" stroke-width="7" />
-  <circle cx="128" cy="128" r="7" fill="#FAFAFA" />
+  <!-- Steel Read-Head Actuator Arm -->
+  <path d="M128 128 L184 72" stroke="#E6EBF2" stroke-width="9" stroke-linecap="round" />
+  <circle cx="128" cy="128" r="24" fill="#101318" stroke="#E6EBF2" stroke-width="6" />
+  <circle cx="128" cy="128" r="7" fill="#E06D3B" />
 </svg>

@@ -48,10 +48,10 @@ export function AppsStartupPage() {
 
   return (
     <div className="space-y-5 pb-8">
-      <Card className="glass-panel border-border py-5">
+      <Card className="rig-panel border-border py-5">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
           <div>
-            <CardTitle className="font-editorial text-2xl font-normal tracking-tight">
+            <CardTitle className="font-display text-2xl font-semibold tracking-tight">
               Applications & Startup Registry
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
@@ -78,13 +78,13 @@ export function AppsStartupPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search registry entries..."
-              className="rounded-xl pl-9"
+              className="rounded-md pl-9"
             />
           </div>
         </div>
 
         <TabsContent value="apps">
-          <Card className="os-window overflow-hidden border-border py-0">
+          <Card className="rig-panel overflow-hidden border-border py-0">
             <div className="divide-y divide-border">
               {filteredApps.map((app) => (
                 <div
@@ -140,7 +140,7 @@ export function AppsStartupPage() {
         </TabsContent>
 
         <TabsContent value="startup">
-          <Card className="os-window overflow-hidden border-border py-0">
+          <Card className="rig-panel overflow-hidden border-border py-0">
             <div className="divide-y divide-border">
               {filteredStartup.map((item) => (
                 <div
